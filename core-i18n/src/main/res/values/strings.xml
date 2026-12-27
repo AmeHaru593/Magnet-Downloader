@@ -9,7 +9,6 @@
     <string name="sound_title">Notification Sound</string><string name="sound_mute">Mute</string><string name="sound_dnd">Do Not Disturb</string>
     <string name="battery_opt_title">Battery Optimization</string><string name="language">Language</string>
 </resources>
-<resources>
     <string name="app_name">OpenTorrentDownloader</string>
     <string name="tab_tasks">Tasks</string>
     <string name="tab_seeding">Seeding</string>
