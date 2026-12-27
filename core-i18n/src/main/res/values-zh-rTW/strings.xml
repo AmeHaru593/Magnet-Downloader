@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">OpenTorrentDownloader</string>
+    <string name="tab_tasks">任務</string><string name="tab_seeding">做種</string><string name="tab_settings">設定</string>
+    <string name="add_task">新增任務</string><string name="empty_tasks">點擊 + 新增任務</string><string name="empty_seeding">目前沒有做種任務</string>
+    <string name="disclaimer_title">使用聲明</string><string name="disclaimer_body">本應用為通用下載工具，請僅下載您有權取得之內容。</string><string name="disclaimer_accept">同意並進入</string>
+    <string name="global_seeding">全域做種開關</string><string name="seed_notice">開啟上傳會消耗頻寬，請確認有權分享相關內容。</string><string name="seed_after_complete">完成後做種</string><string name="stop_all_seeding">全部停止</string>
+    <string name="status_downloading">下載中</string><string name="status_seeding">做種中</string><string name="status_completed">已完成</string>
+    <string name="theme_gentle">溫柔主題</string><string name="theme_white">極簡白</string><string name="theme_black">極簡黑</string><string name="theme_system">跟隨系統</string>
+    <string name="sound_title">提示音</string><string name="sound_mute">靜音</string><string name="sound_dnd">免打擾</string>
+    <string name="battery_opt_title">電池最佳化白名單</string><string name="language">語言</string>
+</resources>

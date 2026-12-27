@@ -1,5 +1,4 @@
 package com.opentorrent.downloader
-
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -20,9 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.opentorrent.feature.seeding.SeedingScreen
 import com.opentorrent.feature.settings.SettingsScreen
-import com.opentorrent.feature.tasks.AddTaskSheet
-import com.opentorrent.feature.tasks.DisclaimerScreen
-import com.opentorrent.feature.tasks.TasksScreen
+import com.opentorrent.feature.tasks.*
 import com.opentorrent.i18n.LocaleManager
 import com.opentorrent.i18n.R as I18nR
 import com.opentorrent.model.*
@@ -33,164 +30,92 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
-    private val container get() = (application as OpenTorrentApp).container
+    private val c get() = (application as OpenTorrentApp).container
     private var incomingUri by mutableStateOf("")
-
-    private val notifPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    private val customSoundPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val soundPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            lifecycleScope.launch { container.settingsStore.updateSound { it.copy(preset = SoundPreset.CUSTOM, customSoundUri = uri.toString()) } }
+            lifecycleScope.launch { c.settingsStore.updateSound { it.copy(preset = SoundPreset.CUSTOM, customSoundUri = uri.toString()) } }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        handleIncomingIntent(intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        parseIntent(intent)
 
         setContent {
-            val settings by container.settingsStore.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
-            val tasks by container.taskRepository.observeTasks().collectAsStateWithLifecycle(initialValue = emptyList())
-            val seedingTasks by container.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(initialValue = emptyList())
-
+            val settings by c.settingsStore.settings.collectAsStateWithLifecycle(AppSettings())
+            val tasks by c.taskRepository.observeTasks().collectAsStateWithLifecycle(emptyList())
+            val seeding by c.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(emptyList())
             LaunchedEffect(settings.language) { LocaleManager.apply(settings.language) }
-            LaunchedEffect(settings.sound) { container.soundManager.syncChannels(settings.sound) }
+            LaunchedEffect(settings.sound) { c.soundManager.syncChannels(settings.sound) }
 
-            OpenTorrentTheme(mode = settings.themeMode) {
-                if (!settings.disclaimerAccepted) {
-                    DisclaimerScreen(onAccept = { lifecycleScope.launch { container.settingsStore.acceptDisclaimer() } })
-                } else {
-                    var currentTab by remember { mutableIntStateOf(0) }
+            OpenTorrentTheme(settings.themeMode) {
+                if (!settings.disclaimerAccepted) DisclaimerScreen { lifecycleScope.launch { c.settingsStore.acceptDisclaimer() } }
+                else {
+                    var tab by remember { mutableIntStateOf(0) }
                     var showAdd by remember { mutableStateOf(incomingUri.isNotBlank()) }
-                    val snackbar = remember { SnackbarHostState() }
-
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val isWide = maxWidth >= 600.dp
-
+                        val wide = maxWidth >= 600.dp
                         Scaffold(
-                            snackbarHost = { SnackbarHost(snackbar) },
-                            bottomBar = {
-                                if (!isWide) {
-                                    NavigationBar {
-                                        NavigationBarItem(currentTab == 0, { currentTab = 0 }, { Icon(Icons.Default.Download, null) }, label = { Text(stringResource(I18nR.string.tab_tasks)) })
-                                        NavigationBarItem(currentTab == 1, { currentTab = 1 }, { Icon(Icons.Default.Upload, null) }, label = { Text(stringResource(I18nR.string.tab_seeding)) })
-                                        NavigationBarItem(currentTab == 2, { currentTab = 2 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
-                                    }
-                                }
-                            },
-                            floatingActionButton = {
-                                if (currentTab == 0) {
-                                    FloatingActionButton(onClick = { showAdd = true }) { Icon(Icons.Default.Add, null) }
-                                }
-                            }
-                        ) { innerPadding ->
-                            Row(Modifier.fillMaxSize().padding(innerPadding)) {
-                                if (isWide) {
-                                    NavigationRail {
-                                        NavigationRailItem(currentTab == 0, { currentTab = 0 }, { Icon(Icons.Default.Download, null) }, label = { Text(stringResource(I18nR.string.tab_tasks)) })
-                                        NavigationRailItem(currentTab == 1, { currentTab = 1 }, { Icon(Icons.Default.Upload, null) }, label = { Text(stringResource(I18nR.string.tab_seeding)) })
-                                        NavigationRailItem(currentTab == 2, { currentTab = 2 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
-                                    }
+                            bottomBar = { if (!wide) NavigationBar {
+                                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Download, null) }, label = { Text(stringResource(I18nR.string.tab_tasks)) })
+                                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Upload, null) }, label = { Text(stringResource(I18nR.string.tab_seeding)) })
+                                NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
+                            } },
+                            floatingActionButton = { if (tab == 0) FloatingActionButton({ showAdd = true }) { Icon(Icons.Default.Add, null) } }
+                        ) { pad ->
+                            Row(Modifier.fillMaxSize().padding(pad)) {
+                                if (wide) NavigationRail {
+                                    NavigationRailItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Download, null) }, label = { Text(stringResource(I18nR.string.tab_tasks)) })
+                                    NavigationRailItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Upload, null) }, label = { Text(stringResource(I18nR.string.tab_seeding)) })
+                                    NavigationRailItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
                                 }
                                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                                    when (currentTab) {
-                                        0 -> TasksScreen(
-                                            tasks = tasks,
-                                            isWideScreen = isWide,
-                                            onPauseResume = { t ->
-                                                lifecycleScope.launch {
-                                                    if (t.status == TaskStatus.DOWNLOADING) {
-                                                        container.httpEngine.pause(t.id); container.btEngine.pauseTask(t.id)
-                                                        container.taskRepository.save(TaskStateMachine().pause(t))
-                                                    } else {
-                                                        container.taskRepository.save(TaskStateMachine().resume(t))
-                                                        startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
-                                                    }
-                                                }
-                                            },
-                                            onDelete = { t ->
-                                                lifecycleScope.launch {
-                                                    container.httpEngine.pause(t.id); container.btEngine.removeTask(t.id, false)
-                                                    container.taskRepository.delete(t.id)
-                                                }
-                                            },
-                                            onToggleSeed = { t, enabled ->
-                                                lifecycleScope.launch {
-                                                    container.seedingManager.toggleTaskSeeding(t.id, enabled)
-                                                    snackbar.showSnackbar(if (enabled) "Seeding enabled" else "Seeding disabled")
-                                                }
-                                            },
-                                            onOpenDetail = { },
-                                            onBatchSeed = { ids, enabled -> lifecycleScope.launch { container.seedingManager.setBatchSeeding(ids, enabled) } }
+                                    when (tab) {
+                                        0 -> TasksScreen(tasks, wide,
+                                            onPauseResume = { t -> lifecycleScope.launch {
+                                                if (t.status == TaskStatus.DOWNLOADING) { c.httpEngine.pause(t.id); c.btEngine.pauseTask(t.id); c.taskRepository.save(TaskStateMachine().pause(t)) }
+                                                else { c.taskRepository.save(TaskStateMachine().resume(t)); startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
+                                            } },
+                                            onDelete = { t -> lifecycleScope.launch { c.httpEngine.pause(t.id); c.btEngine.removeTask(t.id, false); c.taskRepository.delete(t.id) } },
+                                            onToggleSeed = { t, e -> lifecycleScope.launch { c.seedingManager.toggleTaskSeeding(t.id, e) } },
+                                            onBatchSeed = { ids, e -> lifecycleScope.launch { c.seedingManager.setBatchSeeding(ids, e) } }
                                         )
-                                        1 -> SeedingScreen(
-                                            settings = settings.seeding,
-                                            seedingTasks = seedingTasks,
-                                            isWideScreen = isWide,
-                                            onToggleGlobal = { e -> lifecycleScope.launch { container.seedingManager.setGlobalSeeding(e) } },
-                                            onToggleTask = { id, e -> lifecycleScope.launch { container.seedingManager.toggleTaskSeeding(id, e) } },
-                                            onStopAll = { lifecycleScope.launch { container.seedingManager.stopAllSeeding() } }
+                                        1 -> SeedingScreen(settings.seeding, seeding, wide,
+                                            onToggleGlobal = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
+                                            onToggleTask = { id, e -> lifecycleScope.launch { c.seedingManager.toggleTaskSeeding(id, e) } },
+                                            onStopAll = { lifecycleScope.launch { c.seedingManager.stopAllSeeding() } }
                                         )
-                                        2 -> SettingsScreen(
-                                            settings = settings,
-                                            onThemeChange = { m -> lifecycleScope.launch { container.settingsStore.setTheme(m) } },
-                                            onLanguageChange = { l -> lifecycleScope.launch { container.settingsStore.setLanguage(l) } },
-                                            onGlobalSeedToggle = { e -> lifecycleScope.launch { container.seedingManager.setGlobalSeeding(e) } },
-                                            onSoundUpdate = { fn -> lifecycleScope.launch { container.settingsStore.updateSound(fn) } },
+                                        2 -> SettingsScreen(settings,
+                                            onThemeChange = { m -> lifecycleScope.launch { c.settingsStore.setTheme(m) } },
+                                            onLanguageChange = { l -> lifecycleScope.launch { c.settingsStore.setLanguage(l) } },
+                                            onGlobalSeedToggle = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
+                                            onSoundUpdate = { fn -> lifecycleScope.launch { c.settingsStore.updateSound(fn) } },
                                             onRequestBatteryWhitelist = { startActivity(BatteryOptimizationHelper.createRequestIntent(this@MainActivity)) },
-                                            onPickCustomSound = { customSoundPicker.launch(arrayOf("audio/*")) }
+                                            onPickCustomSound = { soundPicker.launch(arrayOf("audio/*")) }
                                         )
                                     }
                                 }
                             }
                         }
                     }
-
-                    if (showAdd) {
-                        AddTaskSheet(
-                            initialUri = incomingUri,
-                            defaultSeedEnabled = settings.seeding.seedGlobalEnabled,
-                            defaultSegments = settings.defaultSegmentCount,
-                            onPickTorrentFile = { },
-                            onPickSaveDir = { },
-                            onSubmit = { uri, seedEnabled, segs, limit ->
-                                val type = if (uri.startsWith("magnet:", true)) TaskType.MAGNET else TaskType.HTTP
-                                val id = UUID.randomUUID().toString()
-                                val task = DownloadTask(
-                                    id = id, type = type,
-                                    name = uri.substringAfter("dn=").substringBefore("&").ifBlank { "download_${id.take(6)}" },
-                                    sourceUri = uri,
-                                    saveDir = getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath,
-                                    segmentCount = segs, downloadLimitKBps = limit,
-                                    seeding = SeedingConfig(seedEnabled, settings.seeding.defaultSeedRatioLimit, settings.seeding.defaultSeedTimeLimitMinutes, settings.seeding.globalUploadLimitKBps)
-                                )
-                                lifecycleScope.launch {
-                                    container.taskRepository.save(task)
-                                    startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
-                                }
-                                incomingUri = ""; showAdd = false
-                            },
-                            onDismiss = { incomingUri = ""; showAdd = false }
-                        )
-                    }
+                    if (showAdd) AddTaskSheet(incomingUri, settings.seeding.seedGlobalEnabled, settings.defaultSegmentCount, { uri, seed, segs, limit ->
+                        val type = if (uri.startsWith("magnet:", true)) TaskType.MAGNET else TaskType.HTTP
+                        val id = UUID.randomUUID().toString()
+                        val task = DownloadTask(id, type, uri.substringAfter("dn=").substringBefore("&").ifBlank { "download_${id.take(6)}" }, uri, getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath, segmentCount = segs, downloadLimitKBps = limit, seeding = SeedingConfig(seed, settings.seeding.defaultSeedRatioLimit, settings.seeding.defaultSeedTimeLimitMinutes, settings.seeding.globalUploadLimitKBps))
+                        lifecycleScope.launch { c.taskRepository.save(task); startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
+                        incomingUri = ""; showAdd = false
+                    }, { incomingUri = ""; showAdd = false })
                 }
             }
         }
     }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent); handleIncomingIntent(intent)
-    }
-
-    private fun handleIncomingIntent(intent: Intent?) {
-        val raw = when (intent?.action) {
-            Intent.ACTION_VIEW -> intent.dataString
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
-            else -> null
-        }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); parseIntent(intent) }
+    private fun parseIntent(i: Intent?) {
+        val raw = when (i?.action) { Intent.ACTION_VIEW -> i.dataString; Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT); else -> null }
         if (!raw.isNullOrBlank()) incomingUri = raw.trim()
     }
 }
