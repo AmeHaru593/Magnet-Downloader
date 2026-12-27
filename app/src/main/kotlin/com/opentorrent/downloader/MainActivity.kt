@@ -62,7 +62,33 @@ class MainActivity : AppCompatActivity() {
                 if (!settings.disclaimerAccepted) {
                     DisclaimerScreen { lifecycleScope.launch { c.settingsStore.acceptDisclaimer() } }
                 } else {
-                    var tab by remember { mutableIntStateOf(0) }
+                   var tab by rememberSaveable { mutableIntStateOf(0 -> TasksScreen(
+    tasks = tasks,
+    isWideScreen = wide,
+    autoSeedEnabled = settings.seeding.seedGlobalEnabled,
+    onToggleAutoSeed = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
+    onPauseResume = { t ->
+        lifecycleScope.launch {
+            if (t.status == TaskStatus.DOWNLOADING) {
+                c.httpEngine.pause(t.id)
+                c.btEngine.pauseTask(t.id)
+                c.taskRepository.save(TaskStateMachine().pause(t))
+            } else {
+                c.taskRepository.save(TaskStateMachine().resume(t))
+                startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
+            }
+        }
+    },
+    onDelete = { t ->
+        lifecycleScope.launch {
+            c.httpEngine.pause(t.id)
+            c.btEngine.removeTask(t.id, false)
+            c.taskRepository.delete(t.id)
+        }
+    },
+    onToggleSeed = { t, e -> lifecycleScope.launch { c.seedingManager.toggleTaskSeeding(t.id, e) } },
+    onBatchSeed = { ids, e -> lifecycleScope.launch { c.seedingManager.setBatchSeeding(ids, e) } }
+)) }
                     var showAdd by remember { mutableStateOf(incomingUri.isNotBlank()) }
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         val wide = maxWidth >= 600.dp
