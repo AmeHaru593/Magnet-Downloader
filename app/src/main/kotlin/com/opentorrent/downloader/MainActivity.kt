@@ -52,7 +52,8 @@ class MainActivity : AppCompatActivity() {
         parseIntent(intent)
 
         setContent {
-            val settings by c.settingsStore.settings.collectAsStateWithLifecycle(AppSettings())
+            val loadedSettings by c.settingsStore.settings.collectAsStateWithLifecycle(initialValue = null)
+val settings = loadedSettings ?: return@setContent
             val tasks by c.taskRepository.observeTasks().collectAsStateWithLifecycle(emptyList())
             val seeding by c.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(emptyList())
 
