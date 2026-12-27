@@ -1,9 +1,0 @@
--keep class org.libtorrent4j.** { *; }
--keepclasseswithmembernames class * { native <methods>; }
--dontwarn org.libtorrent4j.**
--keep class * extends androidx.room.RoomDatabase
--keep @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao interface * { *; }
--dontwarn okhttp3.**
--dontwarn okio.**
--keepattributes SourceFile,LineNumberTable
