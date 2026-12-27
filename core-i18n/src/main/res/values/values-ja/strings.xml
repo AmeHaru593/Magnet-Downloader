@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">OpenTorrentDownloader</string>
+    <string name="tab_tasks">タスク</string>
+    <string name="tab_seeding">シード</string>
+    <string name="tab_settings">設定</string>
+    <string name="add_task">タスク追加</string>
+    <string name="empty_tasks">+ を押してタスクを追加</string>
+    <string name="empty_seeding">シード中のタスクはありません</string>
+    <string name="disclaimer_title">利用案内</string>
+    <string name="disclaimer_body">汎用ダウンローダーです。権限のあるコンテンツのみダウンロードしてください。</string>
+    <string name="disclaimer_accept">同意して開始</string>
+    <string name="global_seeding">グローバルシード</string>
+    <string name="seed_notice">アップロードは帯域を消費します。</string>
+    <string name="seed_after_complete">完了後にシード</string>
+    <string name="stop_all_seeding">すべて停止</string>
+    <string name="status_downloading">ダウンロード中</string>
+    <string name="status_seeding">シード中</string>
+    <string name="status_completed">完了</string>
+    <string name="theme_title">テーマ</string>
+    <string name="theme_gentle">ジェントル</string>
+    <string name="theme_sakura">さくらクリーム</string>
+    <string name="theme_lavender">ラベンダーミスト</string>
+    <string name="theme_mint">ミントソーダ</string>
+    <string name="theme_peach">ピーチティー</string>
+    <string name="theme_white">ミニマルホワイト</string>
+    <string name="theme_black">ミニマルブラック</string>
+    <string name="theme_system">システムに従う</string>
+    <string name="sound_title">通知音</string>
+    <string name="sound_mute">ミュート</string>
+    <string name="sound_dnd">おやすみ時間</string>
+    <string name="sound_custom">カスタム通知音</string>
+    <string name="battery_opt_title">バッテリー最適化の除外</string>
+    <string name="language">言語</string>
+</resources>
