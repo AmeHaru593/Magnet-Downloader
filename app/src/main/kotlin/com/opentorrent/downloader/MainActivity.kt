@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,40 +56,13 @@ class MainActivity : AppCompatActivity() {
             val tasks by c.taskRepository.observeTasks().collectAsStateWithLifecycle(emptyList())
             val seeding by c.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(emptyList())
 
-            // 只保留通知頻道同步；移除啟動時的自動 LocaleManager.apply()，徹底解決無限重啟閃屏
             LaunchedEffect(settings.sound) { c.soundManager.syncChannels(settings.sound) }
 
             OpenTorrentTheme(settings.themeMode) {
                 if (!settings.disclaimerAccepted) {
                     DisclaimerScreen { lifecycleScope.launch { c.settingsStore.acceptDisclaimer() } }
                 } else {
-                   var tab by rememberSaveable { mutableIntStateOf(0 -> TasksScreen(
-    tasks = tasks,
-    isWideScreen = wide,
-    autoSeedEnabled = settings.seeding.seedGlobalEnabled,
-    onToggleAutoSeed = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
-    onPauseResume = { t ->
-        lifecycleScope.launch {
-            if (t.status == TaskStatus.DOWNLOADING) {
-                c.httpEngine.pause(t.id)
-                c.btEngine.pauseTask(t.id)
-                c.taskRepository.save(TaskStateMachine().pause(t))
-            } else {
-                c.taskRepository.save(TaskStateMachine().resume(t))
-                startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
-            }
-        }
-    },
-    onDelete = { t ->
-        lifecycleScope.launch {
-            c.httpEngine.pause(t.id)
-            c.btEngine.removeTask(t.id, false)
-            c.taskRepository.delete(t.id)
-        }
-    },
-    onToggleSeed = { t, e -> lifecycleScope.launch { c.seedingManager.toggleTaskSeeding(t.id, e) } },
-    onBatchSeed = { ids, e -> lifecycleScope.launch { c.seedingManager.setBatchSeeding(ids, e) } }
-)) }
+                    var tab by rememberSaveable { mutableIntStateOf(0) }
                     var showAdd by remember { mutableStateOf(incomingUri.isNotBlank()) }
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         val wide = maxWidth >= 600.dp
@@ -113,7 +87,10 @@ class MainActivity : AppCompatActivity() {
                                 Box(Modifier.weight(1f).fillMaxHeight()) {
                                     when (tab) {
                                         0 -> TasksScreen(
-                                            tasks, wide,
+                                            tasks = tasks,
+                                            isWideScreen = wide,
+                                            autoSeedEnabled = settings.seeding.seedGlobalEnabled,
+                                            onToggleAutoSeed = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
                                             onPauseResume = { t ->
                                                 lifecycleScope.launch {
                                                     if (t.status == TaskStatus.DOWNLOADING) {
