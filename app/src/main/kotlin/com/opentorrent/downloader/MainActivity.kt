@@ -53,7 +53,7 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val loadedSettings by c.settingsStore.settings.collectAsStateWithLifecycle(initialValue = null)
-val settings = loadedSettings ?: return@setContent
+            val settings = loadedSettings ?: return@setContent
             val tasks by c.taskRepository.observeTasks().collectAsStateWithLifecycle(emptyList())
             val seeding by c.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(emptyList())
 
@@ -101,6 +101,30 @@ val settings = loadedSettings ?: return@setContent
                                                     } else {
                                                         c.taskRepository.save(TaskStateMachine().resume(t))
                                                         startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
+                                                    }
+                                                }
+                                            },
+                                            onResumeAll = {
+                                                lifecycleScope.launch {
+                                                    val toResume = tasks.filter {
+                                                        it.status != TaskStatus.DOWNLOADING &&
+                                                            it.status != TaskStatus.COMPLETED &&
+                                                            it.status != TaskStatus.SEEDING
+                                                    }
+                                                    toResume.forEach { t ->
+                                                        c.taskRepository.save(TaskStateMachine().resume(t))
+                                                    }
+                                                    if (toResume.isNotEmpty()) {
+                                                        startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
+                                                    }
+                                                }
+                                            },
+                                            onPauseAll = {
+                                                lifecycleScope.launch {
+                                                    tasks.filter { it.status == TaskStatus.DOWNLOADING }.forEach { t ->
+                                                        c.httpEngine.pause(t.id)
+                                                        c.btEngine.pauseTask(t.id)
+                                                        c.taskRepository.save(TaskStateMachine().pause(t))
                                                     }
                                                 }
                                             },
