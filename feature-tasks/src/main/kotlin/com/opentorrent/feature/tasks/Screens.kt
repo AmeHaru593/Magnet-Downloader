@@ -44,6 +44,8 @@ fun TasksScreen(
     autoSeedEnabled: Boolean,
     onToggleAutoSeed: (Boolean) -> Unit,
     onPauseResume: (DownloadTask) -> Unit,
+    onResumeAll: () -> Unit,
+    onPauseAll: () -> Unit,
     onDelete: (DownloadTask) -> Unit,
     onToggleSeed: (DownloadTask, Boolean) -> Unit,
     onBatchSeed: (List<String>, Boolean) -> Unit
@@ -53,6 +55,11 @@ fun TasksScreen(
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
     val filtered = remember(tasks, query, filter) {
         tasks.filter { (filter == null || it.status == filter) && (query.isBlank() || it.name.contains(query, true)) }
+    }
+    val hasPaused = filtered.any {
+        it.status != TaskStatus.DOWNLOADING &&
+            it.status != TaskStatus.COMPLETED &&
+            it.status != TaskStatus.SEEDING
     }
     val sc = LocalOtdStatusColors.current
 
@@ -77,13 +84,32 @@ fun TasksScreen(
             FilterChip(filter == TaskStatus.SEEDING, { filter = TaskStatus.SEEDING }, label = { Text(stringResource(I18nR.string.status_seeding), maxLines = 1) })
             FilterChip(filter == TaskStatus.COMPLETED, { filter = TaskStatus.COMPLETED }, label = { Text(stringResource(I18nR.string.status_completed), maxLines = 1) })
         }
+        if (filtered.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "${stringResource(I18nR.string.tab_tasks)} (${filtered.size})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = if (hasPaused) onResumeAll else onPauseAll) {
+                    Text(
+                        if (hasPaused) "Resume All" else "Pause All",
+                        color = sc.downloading
+                    )
+                }
+            }
+        }
         if (selectedIds.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton({ onBatchSeed(selectedIds.toList(), true); selectedIds = emptySet() }) { Text("Seed On") }
                 TextButton({ onBatchSeed(selectedIds.toList(), false); selectedIds = emptySet() }) { Text("Seed Off") }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         if (filtered.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -102,6 +128,7 @@ fun TasksScreen(
                         TaskStatus.COMPLETED -> sc.completed
                         else -> sc.paused
                     }
+                    val isFinished = t.status == TaskStatus.COMPLETED || t.status == TaskStatus.SEEDING
                     Card(
                         Modifier.fillMaxWidth().combinedClickable(
                             onClick = { if (selectedIds.isNotEmpty()) selectedIds = if (t.id in selectedIds) selectedIds - t.id else selectedIds + t.id },
@@ -110,18 +137,48 @@ fun TasksScreen(
                         border = BorderStroke(1.dp, if (t.id in selectedIds) MaterialTheme.colorScheme.primary else sc.cardBorder),
                         elevation = CardDefaults.cardElevation(defaultElevation = sc.cardElevation)
                     ) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(t.name, style = MaterialTheme.typography.titleMedium, softWrap = true)
-                            Spacer(Modifier.height(6.dp))
-                            LinearProgressIndicator(progress = { p.coerceIn(0f, 1f) }, color = accent, modifier = Modifier.fillMaxWidth())
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("${(t.progress * 100).toInt()}%  ↓${t.downloadSpeed / 1024}KB/s", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                                if (t.type != TaskType.HTTP) {
-                                    Switch(t.seeding.seedEnabled, { onToggleSeed(t, it) })
+                        Row(
+                            Modifier.fillMaxWidth().padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(t.name, style = MaterialTheme.typography.titleMedium, softWrap = true)
+                                Spacer(Modifier.height(6.dp))
+                                LinearProgressIndicator(progress = { p.coerceIn(0f, 1f) }, color = accent, modifier = Modifier.fillMaxWidth())
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("${(t.progress * 100).toInt()}%  ↓${t.downloadSpeed / 1024}KB/s", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                                    if (t.type != TaskType.HTTP) {
+                                        TextButton(
+                                            onClick = { onToggleSeed(t, !t.seeding.seedEnabled) },
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Upload,
+                                                null,
+                                                Modifier.size(16.dp),
+                                                tint = if (t.seeding.seedEnabled) sc.seeding else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Spacer(Modifier.width(2.dp))
+                                            Text(
+                                                if (t.seeding.seedEnabled) "Seed ON" else "Seed OFF",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (t.seeding.seedEnabled) sc.seeding else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    IconButton({ onDelete(t) }) { Icon(Icons.Default.Delete, null) }
                                 }
-                                IconButton({ onPauseResume(t) }) { Icon(if (t.status == TaskStatus.DOWNLOADING) Icons.Default.Pause else Icons.Default.PlayArrow, null) }
-                                IconButton({ onDelete(t) }) { Icon(Icons.Default.Delete, null) }
                             }
+                            Spacer(Modifier.width(12.dp))
+                            Switch(
+                                checked = t.status == TaskStatus.DOWNLOADING,
+                                onCheckedChange = { shouldRun ->
+                                    if (shouldRun != (t.status == TaskStatus.DOWNLOADING)) {
+                                        onPauseResume(t)
+                                    }
+                                },
+                                enabled = !isFinished
+                            )
                         }
                     }
                 }
