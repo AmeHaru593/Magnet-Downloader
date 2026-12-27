@@ -1,11 +1,14 @@
 package com.opentorrent.feature.tasks
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -36,27 +39,43 @@ fun DisclaimerScreen(onAccept: () -> Unit) {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TasksScreen(
-    tasks: List<DownloadTask>, isWideScreen: Boolean,
-    onPauseResume: (DownloadTask) -> Unit, onDelete: (DownloadTask) -> Unit,
-    onToggleSeed: (DownloadTask, Boolean) -> Unit, onBatchSeed: (List<String>, Boolean) -> Unit
+    tasks: List<DownloadTask>,
+    isWideScreen: Boolean,
+    autoSeedEnabled: Boolean,
+    onToggleAutoSeed: (Boolean) -> Unit,
+    onPauseResume: (DownloadTask) -> Unit,
+    onDelete: (DownloadTask) -> Unit,
+    onToggleSeed: (DownloadTask, Boolean) -> Unit,
+    onBatchSeed: (List<String>, Boolean) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf<TaskStatus?>(null) }
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
-    val filtered = remember(tasks, query, filter) { tasks.filter { (filter == null || it.status == filter) && (query.isBlank() || it.name.contains(query, true)) } }
+    val filtered = remember(tasks, query, filter) {
+        tasks.filter { (filter == null || it.status == filter) && (query.isBlank() || it.name.contains(query, true)) }
+    }
     val sc = LocalOtdStatusColors.current
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text("↓ ${tasks.sumOf { it.downloadSpeed } / 1024} KB/s   ↑ ${tasks.sumOf { it.uploadSpeed } / 1024} KB/s", style = MaterialTheme.typography.titleMedium)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "↓ ${tasks.sumOf { it.downloadSpeed } / 1024} KB/s   ↑ ${tasks.sumOf { it.uploadSpeed } / 1024} KB/s",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            Text(stringResource(I18nR.string.seed_after_complete), style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.width(6.dp))
+            Switch(checked = autoSeedEnabled, onCheckedChange = onToggleAutoSeed)
+        }
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(query, { query = it }, singleLine = true, leadingIcon = { Icon(Icons.Default.Search, null) }, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(filter == null, { filter = null }, label = { Text("All") })
-            FilterChip(filter == TaskStatus.DOWNLOADING, { filter = TaskStatus.DOWNLOADING }, label = { Text(stringResource(I18nR.string.status_downloading)) })
-            FilterChip(filter == TaskStatus.SEEDING, { filter = TaskStatus.SEEDING }, label = { Text(stringResource(I18nR.string.status_seeding)) })
-            FilterChip(filter == TaskStatus.COMPLETED, { filter = TaskStatus.COMPLETED }, label = { Text(stringResource(I18nR.string.status_completed)) })
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(filter == null, { filter = null }, label = { Text("All", maxLines = 1) })
+            FilterChip(filter == TaskStatus.DOWNLOADING, { filter = TaskStatus.DOWNLOADING }, label = { Text(stringResource(I18nR.string.status_downloading), maxLines = 1) })
+            FilterChip(filter == TaskStatus.SEEDING, { filter = TaskStatus.SEEDING }, label = { Text(stringResource(I18nR.string.status_seeding), maxLines = 1) })
+            FilterChip(filter == TaskStatus.COMPLETED, { filter = TaskStatus.COMPLETED }, label = { Text(stringResource(I18nR.string.status_completed), maxLines = 1) })
         }
         if (selectedIds.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,13 +95,20 @@ fun TasksScreen(
             LazyVerticalGrid(columns = GridCells.Fixed(if (isWideScreen) 2 else 1), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(filtered, key = { it.id }) { t ->
                     val p by animateFloatAsState(t.progress, label = "p")
-                    val accent = when (t.status) { TaskStatus.DOWNLOADING -> sc.downloading; TaskStatus.SEEDING -> sc.seeding; TaskStatus.ERROR -> sc.error; TaskStatus.COMPLETED -> sc.completed; else -> sc.paused }
+                    val accent = when (t.status) {
+                        TaskStatus.DOWNLOADING -> sc.downloading
+                        TaskStatus.SEEDING -> sc.seeding
+                        TaskStatus.ERROR -> sc.error
+                        TaskStatus.COMPLETED -> sc.completed
+                        else -> sc.paused
+                    }
                     Card(
                         Modifier.fillMaxWidth().combinedClickable(
                             onClick = { if (selectedIds.isNotEmpty()) selectedIds = if (t.id in selectedIds) selectedIds - t.id else selectedIds + t.id },
                             onLongClick = { selectedIds = selectedIds + t.id }
                         ),
-                        border = BorderStroke(1.dp, if (t.id in selectedIds) MaterialTheme.colorScheme.primary else sc.cardBorder)
+                        border = BorderStroke(1.dp, if (t.id in selectedIds) MaterialTheme.colorScheme.primary else sc.cardBorder),
+                        elevation = CardDefaults.cardElevation(defaultElevation = sc.cardElevation)
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, softWrap = true)
@@ -90,7 +116,9 @@ fun TasksScreen(
                             LinearProgressIndicator(progress = { p.coerceIn(0f, 1f) }, color = accent, modifier = Modifier.fillMaxWidth())
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text("${(t.progress * 100).toInt()}%  ↓${t.downloadSpeed / 1024}KB/s", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                                if (t.status == TaskStatus.COMPLETED || t.status == TaskStatus.SEEDING) Switch(t.seeding.seedEnabled && t.status == TaskStatus.SEEDING, { onToggleSeed(t, it) })
+                                if (t.type != TaskType.HTTP) {
+                                    Switch(t.seeding.seedEnabled, { onToggleSeed(t, it) })
+                                }
                                 IconButton({ onPauseResume(t) }) { Icon(if (t.status == TaskStatus.DOWNLOADING) Icons.Default.Pause else Icons.Default.PlayArrow, null) }
                                 IconButton({ onDelete(t) }) { Icon(Icons.Default.Delete, null) }
                             }
