@@ -55,7 +55,8 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { p ->
             val n = transform(SoundSettings(masterEnabled = p[Keys.SND_MASTER] ?: false, muteMode = p[Keys.SND_MUTE] ?: false, onTaskComplete = p[Keys.SND_TASK] ?: true, onAllComplete = p[Keys.SND_ALL] ?: true, onSeedStopped = p[Keys.SND_SEED] ?: false, onError = p[Keys.SND_ERR] ?: false, preset = runCatching { SoundPreset.valueOf(p[Keys.SND_PRESET] ?: "") }.getOrDefault(SoundPreset.SOFT_CHIME_1), customSoundUri = p[Keys.SND_URI], dndEnabled = p[Keys.SND_DND] ?: false))
             p[Keys.SND_MASTER] = n.masterEnabled; p[Keys.SND_MUTE] = n.muteMode; p[Keys.SND_TASK] = n.onTaskComplete; p[Keys.SND_ALL] = n.onAllComplete; p[Keys.SND_SEED] = n.onSeedStopped; p[Keys.SND_ERR] = n.onError; p[Keys.SND_PRESET] = n.preset.name; p[Keys.SND_DND] = n.dndEnabled
-            if (n.customSoundUri != null) p[Keys.SND_URI] = n.customSoundUri else p.remove(Keys.SND_URI)
+            val uri = n.customSoundUri
+if (uri != null) p[Keys.SND_URI] = uri else p.remove(Keys.SND_URI)
         }
     }
 }
