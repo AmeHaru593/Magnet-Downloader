@@ -29,21 +29,23 @@ class LibtorrentEngineImpl : BtDownloadEngine {
             override fun alert(alert: Alert<*>) {
                 if (alert is StateUpdateAlert) {
                     handles.forEach { (id, handle) ->
-                        val s = handle.status()
-                        _statsFlow.tryEmit(
-                            EngineSpeedSnapshot(
-                                taskId = id,
-                                downloadSpeedBps = s.downloadPayloadRate().toLong(),
-                                uploadSpeedBps = s.uploadPayloadRate().toLong(),
-                                downloadedBytes = s.totalWantedDone(),
-                                uploadedBytes = s.allTimeUpload(),
-                                totalBytes = s.totalWanted(),
-                                activeConnections = s.numPeers(),
-                                peers = s.numPeers(),
-                                seeds = s.numSeeds(),
-                                etaSeconds = -1L
+                        runCatching {
+                            val s = handle.status()
+                            _statsFlow.tryEmit(
+                                EngineSpeedSnapshot(
+                                    taskId = id,
+                                    downloadSpeedBps = s.downloadPayloadRate().toLong(),
+                                    uploadSpeedBps = s.uploadPayloadRate().toLong(),
+                                    downloadedBytes = s.totalWantedDone(),
+                                    uploadedBytes = s.allTimeUpload(),
+                                    totalBytes = s.totalWanted(),
+                                    activeConnections = s.numPeers(),
+                                    peers = s.numPeers(),
+                                    seeds = s.numSeeds(),
+                                    etaSeconds = -1L
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -57,6 +59,11 @@ class LibtorrentEngineImpl : BtDownloadEngine {
     }
 
     override fun addMagnet(taskId: String, magnetUri: String, saveDir: String, sequential: Boolean) {
+        if (!session.isRunning) startSession()
+        handles[taskId]?.let { existing ->
+            existing.resume()
+            return
+        }
         val dir = File(saveDir).apply { mkdirs() }
         val params = AddTorrentParams.parseMagnetUri(magnetUri)
         params.setSavePath(dir.absolutePath)
@@ -66,6 +73,7 @@ class LibtorrentEngineImpl : BtDownloadEngine {
             val h = TorrentHandle(nativeHandle)
             handles[taskId] = h
             if (sequential) h.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+            h.resume()
         }
     }
 
