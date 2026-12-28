@@ -17,6 +17,8 @@ jobs:
       - name: Clean misplaced duplicate upload
         run: |
           find feature-settings/src/main/kotlin/com/opentorrent/feature/settings -mindepth 1 ! -name 'SettingsScreen.kt' -exec rm -rf {} +
+      - name: Align minSdk to 26 across all modules
+        run: find . -name "build.gradle.kts" -exec sed -i 's/minSdk = 29/minSdk = 26/g' {} +
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
