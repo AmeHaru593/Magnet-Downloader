@@ -24,7 +24,9 @@ fun SettingsScreen(
     onGlobalSeedToggle: (Boolean) -> Unit,
     onSoundUpdate: ((SoundSettings) -> SoundSettings) -> Unit,
     onRequestBatteryWhitelist: () -> Unit,
-    onPickCustomSound: () -> Unit
+    onPickCustomSound: () -> Unit,
+    downloadDir: String = "",
+    onPickDownloadDir: () -> Unit = {}
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -61,6 +63,16 @@ fun SettingsScreen(
                     label = { Text(if (l == AppLanguage.SYSTEM) stringResource(I18nR.string.theme_system) else l.nativeName, maxLines = 1) }
                 )
             }
+        }
+        HorizontalDivider()
+        SecTitle(Icons.Default.Folder, "下載位置")
+        if (downloadDir.isNotBlank()) {
+            Text(downloadDir, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
+        }
+        OutlinedButton(onPickDownloadDir, Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.FolderOpen, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("選擇下載資料夾")
         }
         HorizontalDivider()
         SecTitle(Icons.Default.Notifications, stringResource(I18nR.string.sound_title))
