@@ -40,15 +40,15 @@
     "ja": "シード",
     "ko": "시딩",
     "vi": "Chia sẻ",
-    "in": "Seeding",
+    "in": "Berbagi (Seed)",
     "es": "Compartiendo",
     "ar": "البذر",
     "fr": "Partage",
-    "ms": "Seeding",
+    "ms": "Berkongsi (Seed)",
     "my": "မျှဝေနေသည်",
     "sw": "Kushiriki",
     "pt": "Semeando",
-    "tl": "Seeding"
+    "tl": "Pagbabahagi (Seed)"
   },
   "tab_settings": {
     "en": "Settings",
@@ -244,15 +244,15 @@
     "ja": "シードON",
     "ko": "시딩 켜짐",
     "vi": "Chia sẻ BẬT",
-    "in": "Seed ON",
-    "es": "Seed ON",
+    "in": "Seed AKTIF",
+    "es": "Siembra ON",
     "ar": "البذر مفعل",
     "fr": "Partage ON",
-    "ms": "Seed ON",
+    "ms": "Seed AKTIF",
     "my": "မျှဝေမှု ဖွင့်",
-    "sw": "Seed ON",
-    "pt": "Seed ON",
-    "tl": "Seed ON"
+    "sw": "Shiriki: ON",
+    "pt": "Semear ON",
+    "tl": "I-seed: ON"
   },
   "seed_off": {
     "en": "Seed OFF",
@@ -261,15 +261,15 @@
     "ja": "シードOFF",
     "ko": "시딩 꺼짐",
     "vi": "Chia sẻ TẮT",
-    "in": "Seed OFF",
-    "es": "Seed OFF",
+    "in": "Seed MATI",
+    "es": "Siembra OFF",
     "ar": "البذر متوقف",
     "fr": "Partage OFF",
-    "ms": "Seed OFF",
+    "ms": "Seed MATI",
     "my": "မျှဝေမှု ပိတ်",
-    "sw": "Seed OFF",
-    "pt": "Seed OFF",
-    "tl": "Seed OFF"
+    "sw": "Shiriki: OFF",
+    "pt": "Semear OFF",
+    "tl": "I-seed: OFF"
   },
   "seed_after_complete": {
     "en": "Seed after completion",
@@ -405,7 +405,7 @@
     "my": "ဆာကူရာခရင်မ်",
     "sw": "Sakura",
     "pt": "Creme Sakura",
-    "tl": "Sakura Cream"
+    "tl": "Krem na Sakura"
   },
   "theme_lavender": {
     "en": "Lavender Mist",
@@ -422,7 +422,7 @@
     "my": "လာဗင်ဒါ",
     "sw": "Lavenda",
     "pt": "Névoa Lavanda",
-    "tl": "Lavender Mist"
+    "tl": "Ulap ng Lavender"
   },
   "theme_mint": {
     "en": "Mint Soda",
@@ -439,7 +439,7 @@
     "my": "ပူစီနံဆိုဒါ",
     "sw": "Mnanaa",
     "pt": "Soda de Menta",
-    "tl": "Mint Soda"
+    "tl": "Soda ng Mint"
   },
   "theme_peach": {
     "en": "Peach Tea",
@@ -456,7 +456,7 @@
     "my": "မက်မွန်လက်ဖက်ရည်",
     "sw": "Chai ya Peach",
     "pt": "Chá de Pêssego",
-    "tl": "Peach Tea"
+    "tl": "Tsaa ng Melokoton"
   },
   "theme_white": {
     "en": "Minimal White",
@@ -473,7 +473,7 @@
     "my": "အဖြူရောင်",
     "sw": "Nyeupe",
     "pt": "Branco Minimal",
-    "tl": "Minimal White"
+    "tl": "Simpleng Puti"
   },
   "theme_black": {
     "en": "Minimal Black",
@@ -490,7 +490,7 @@
     "my": "အနက်ရောင်",
     "sw": "Nyeusi",
     "pt": "Preto Minimal",
-    "tl": "Minimal Black"
+    "tl": "Simpleng Itim"
   },
   "theme_system": {
     "en": "Follow System",
@@ -745,7 +745,7 @@
     "my": "ဘက်ထရီထိန်းညှိမှု",
     "sw": "Betri",
     "pt": "Otimização de bateria",
-    "tl": "Battery Optimization"
+    "tl": "Pag-optimize ng Baterya"
   },
   "global_seeding": {
     "en": "Global Seeding",
@@ -762,7 +762,7 @@
     "my": "မျှဝေမှု",
     "sw": "Kushiriki",
     "pt": "Seeding Global",
-    "tl": "Global Seeding"
+    "tl": "Pangkalahatang Pag-seed"
   },
   "stop_all_seeding": {
     "en": "Stop All",
@@ -830,7 +830,7 @@
     "my": "အသံပိတ်",
     "sw": "Zima sauti",
     "pt": "Silenciar",
-    "tl": "Mute"
+    "tl": "I-mute"
   },
   "sound_dnd": {
     "en": "Do Not Disturb",
@@ -847,7 +847,7 @@
     "my": "အနှောင့်အယှက်မပေးရ",
     "sw": "Usisumbue",
     "pt": "Não perturbe",
-    "tl": "Do Not Disturb"
+    "tl": "Huwag Istorbohin"
   },
   "sound_custom": {
     "en": "Custom Sound",
@@ -864,6 +864,40 @@
     "my": "စိတ်ကြိုက်အသံ",
     "sw": "Sauti maalum",
     "pt": "Som personalizado",
-    "tl": "Custom Sound"
+    "tl": "Pasadyang Tunog"
+  },
+  "url_input_label": {
+    "en": "Magnet / HTTP(S) URL",
+    "zh-rCN": "磁力链接 / HTTP(S) 地址",
+    "zh-rTW": "磁力連結 / HTTP(S) 網址",
+    "ja": "マグネット / HTTP(S) URL",
+    "ko": "마그넷 / HTTP(S) 주소",
+    "vi": "Liên kết Magnet / HTTP(S)",
+    "in": "Tautan Magnet / HTTP(S)",
+    "es": "Enlace Magnet / HTTP(S)",
+    "ar": "رابط Magnet / HTTP(S)",
+    "fr": "Lien Magnet / HTTP(S)",
+    "ms": "Pautan Magnet / HTTP(S)",
+    "my": "Magnet / HTTP(S) လင့်ခ်",
+    "sw": "Kiungo cha Magnet / HTTP(S)",
+    "pt": "Link Magnet / HTTP(S)",
+    "tl": "Link ng Magnet / HTTP(S)"
+  },
+  "segments_label": {
+    "en": "Segments: %1$d",
+    "zh-rCN": "分段数：%1$d",
+    "zh-rTW": "分段數：%1$d",
+    "ja": "分割数: %1$d",
+    "ko": "분할 수: %1$d",
+    "vi": "Số phân đoạn: %1$d",
+    "in": "Segmen: %1$d",
+    "es": "Segmentos: %1$d",
+    "ar": "الأجزاء: %1$d",
+    "fr": "Segments : %1$d",
+    "ms": "Segmen: %1$d",
+    "my": "အပိုင်းများ: %1$d",
+    "sw": "Sehemu: %1$d",
+    "pt": "Segmentos: %1$d",
+    "tl": "Mga bahagi: %1$d"
   }
 }

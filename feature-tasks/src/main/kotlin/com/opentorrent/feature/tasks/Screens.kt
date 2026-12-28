@@ -347,7 +347,7 @@ fun AddTaskSheet(
             OutlinedTextField(
                 value = uri,
                 onValueChange = { uri = it },
-                label = { Text("Magnet / HTTP(S) URL") },
+                label = { Text(stringResource(I18nR.string.url_input_label)) },
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -355,7 +355,7 @@ fun AddTaskSheet(
                 Text(stringResource(I18nR.string.seed_after_complete), Modifier.weight(1f))
                 Switch(seed, { seed = it })
             }
-            Text("Segments: $segs")
+            Text(stringResource(I18nR.string.segments_label, segs))
             Slider(segs.toFloat(), { segs = it.toInt() }, valueRange = 1f..32f)
             Row(
                 Modifier.fillMaxWidth(),

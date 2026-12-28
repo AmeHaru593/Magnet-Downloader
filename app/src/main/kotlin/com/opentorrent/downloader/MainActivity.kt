@@ -119,6 +119,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         downloadDir = prefs.getString("download_dir", null) ?: defaultSaveDir()
         selectedLocaleTag = prefs.getString("locale_tag", "") ?: ""
+        val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        if (selectedLocaleTag.isNotBlank() && currentTags != selectedLocaleTag) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selectedLocaleTag))
+        }
         autoCloseOnComplete = prefs.getBoolean("auto_close_on_complete", false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
