@@ -8,9 +8,12 @@ SRC = pathlib.Path(__file__).resolve().parent / "translations.json"
 RES_DIR = ROOT / "core-i18n" / "src" / "main" / "res"
 
 data = json.loads(SRC.read_text(encoding="utf-8"))
-locales = ["en", "zh-rCN", "zh-rTW", "ko", "ja"]
+locales = [
+    "en", "zh-rCN", "zh-rTW", "ja", "ko",
+    "vi", "in", "es", "ar", "fr",
+    "ms", "my", "sw", "pt", "tl"
+]
 
-# Clear old generated values folders so there are never stale files
 if RES_DIR.exists():
     for child in RES_DIR.iterdir():
         if child.is_dir() and child.name.startswith("values"):

@@ -1,6 +1,7 @@
 package com.opentorrent.engine.bt
 
 import com.opentorrent.model.EngineSpeedSnapshot
+import com.opentorrent.model.TorrentFileEntry
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import org.libtorrent4j.*
@@ -74,6 +75,40 @@ class LibtorrentEngineImpl : BtDownloadEngine {
             handles[taskId] = h
             if (sequential) h.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
             h.resume()
+        }
+    }
+
+    fun getTaskFiles(taskId: String): List<TorrentFileEntry> {
+        val h = handles[taskId] ?: return emptyList()
+        return runCatching {
+            if (!h.status().hasMetadata()) return emptyList()
+            val info = h.torrentFile() ?: return emptyList()
+            val fs = info.files()
+            val count = fs.numFiles()
+            val priorities = h.filePriorities()
+            val progress = h.fileProgress()
+            (0 until count).map { i ->
+                val prio = priorities.getOrNull(i) ?: Priority.DEFAULT
+                TorrentFileEntry(
+                    index = i,
+                    path = fs.filePath(i),
+                    sizeBytes = fs.fileSize(i),
+                    downloadedBytes = progress.getOrNull(i) ?: 0L,
+                    selected = prio != Priority.IGNORE
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun setFilePriorities(taskId: String, selectedIndices: Set<Int>) {
+        val h = handles[taskId] ?: return
+        runCatching {
+            val info = h.torrentFile() ?: return
+            val count = info.files().numFiles()
+            val priorities = Array(count) { i ->
+                if (i in selectedIndices) Priority.DEFAULT else Priority.IGNORE
+            }
+            h.prioritizeFiles(priorities)
         }
     }
 

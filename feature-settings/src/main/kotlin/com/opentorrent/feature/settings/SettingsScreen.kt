@@ -1,12 +1,15 @@
 package com.opentorrent.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -14,6 +17,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.opentorrent.i18n.R as I18nR
 import com.opentorrent.model.*
+
+private val SUPPORTED_LOCALES: List<Pair<String, String>> = listOf(
+    "" to "SYSTEM",
+    "en" to "English",
+    "zh-CN" to "简体中文",
+    "zh-TW" to "繁體中文",
+    "ja" to "日本語",
+    "ko" to "한국어",
+    "vi" to "Tiếng Việt",
+    "id" to "Bahasa Indonesia",
+    "es" to "Español",
+    "ar" to "العربية",
+    "fr" to "Français",
+    "ms" to "Bahasa Melayu",
+    "my" to "မြန်မာ",
+    "sw" to "Kiswahili",
+    "pt" to "Português",
+    "tl" to "Filipino / Tagalog"
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -26,8 +48,18 @@ fun SettingsScreen(
     onRequestBatteryWhitelist: () -> Unit,
     onPickCustomSound: () -> Unit,
     downloadDir: String = "",
-    onPickDownloadDir: () -> Unit = {}
+    onPickDownloadDir: () -> Unit = {},
+    selectedLocaleTag: String = "",
+    onSelectLocaleTag: (String) -> Unit = {},
+    autoCloseOnComplete: Boolean = false,
+    onToggleAutoCloseOnComplete: (Boolean) -> Unit = {}
 ) {
+    var showLangDialog by remember { mutableStateOf(false) }
+    val systemLabel = stringResource(I18nR.string.theme_system)
+    val currentLangLabel = SUPPORTED_LOCALES.firstOrNull { it.first == selectedLocaleTag }?.second
+        ?.let { if (it == "SYSTEM") systemLabel else it }
+        ?: systemLabel
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -55,14 +87,11 @@ fun SettingsScreen(
         }
         HorizontalDivider()
         SecTitle(Icons.Default.Language, stringResource(I18nR.string.language))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppLanguage.entries.forEach { l ->
-                FilterChip(
-                    selected = settings.language == l,
-                    onClick = { onLanguageChange(l) },
-                    label = { Text(if (l == AppLanguage.SYSTEM) stringResource(I18nR.string.theme_system) else l.nativeName, maxLines = 1) }
-                )
-            }
+        OutlinedButton(onClick = { showLangDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Translate, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(currentLangLabel, modifier = Modifier.weight(1f))
+            Icon(Icons.Default.ArrowDropDown, null)
         }
         HorizontalDivider()
         SecTitle(Icons.Default.Folder, stringResource(I18nR.string.download_location))
@@ -75,21 +104,49 @@ fun SettingsScreen(
             Text(stringResource(I18nR.string.select_download_folder))
         }
         HorizontalDivider()
-        SecTitle(Icons.Default.Notifications, stringResource(I18nR.string.sound_title))
-        SwRow(stringResource(I18nR.string.sound_title), settings.sound.masterEnabled) { onSoundUpdate { s -> s.copy(masterEnabled = it) } }
-        SwRow(stringResource(I18nR.string.sound_mute), settings.sound.muteMode) { onSoundUpdate { s -> s.copy(muteMode = it) } }
-        SwRow(stringResource(I18nR.string.sound_dnd), settings.sound.dndEnabled) { onSoundUpdate { s -> s.copy(dndEnabled = it) } }
-        OutlinedButton(onPickCustomSound) {
-            Icon(Icons.Default.MusicNote, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(I18nR.string.sound_custom))
-        }
+        SwRow(stringResource(I18nR.string.auto_close_on_complete), autoCloseOnComplete, onToggleAutoCloseOnComplete)
         HorizontalDivider()
         OutlinedButton(onRequestBatteryWhitelist, Modifier.fillMaxWidth()) {
             Icon(Icons.Default.BatteryChargingFull, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(I18nR.string.battery_opt_title))
         }
+    }
+
+    if (showLangDialog) {
+        AlertDialog(
+            onDismissRequest = { showLangDialog = false },
+            title = { Text("${stringResource(I18nR.string.tab_settings)} · ${stringResource(I18nR.string.language)}") },
+            text = {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                    items(SUPPORTED_LOCALES, key = { it.first }) { (tag, name) ->
+                        val label = if (name == "SYSTEM") systemLabel else name
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                onSelectLocaleTag(tag)
+                                showLangDialog = false
+                            }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = selectedLocaleTag == tag,
+                                onClick = {
+                                    onSelectLocaleTag(tag)
+                                    showLangDialog = false
+                                }
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLangDialog = false }) {
+                    Text(stringResource(I18nR.string.cancel))
+                }
+            }
+        )
     }
 }
 

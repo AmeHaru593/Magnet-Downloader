@@ -5,10 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -18,12 +20,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.opentorrent.feature.seeding.SeedingScreen
+import com.opentorrent.engine.bt.LibtorrentEngineImpl
 import com.opentorrent.feature.settings.SettingsScreen
 import com.opentorrent.feature.tasks.*
-import com.opentorrent.i18n.LocaleManager
 import com.opentorrent.i18n.R as I18nR
 import com.opentorrent.model.*
 import com.opentorrent.service.BatteryOptimizationHelper
@@ -31,6 +33,7 @@ import com.opentorrent.service.DownloadForegroundService
 import com.opentorrent.theme.OpenTorrentTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.io.File
 import java.net.URLDecoder
 import java.util.UUID
 
@@ -38,16 +41,10 @@ class MainActivity : AppCompatActivity() {
     private val c get() = (application as OpenTorrentApp).container
     private var incomingUri by mutableStateOf("")
     private var downloadDir by mutableStateOf("")
+    private var selectedLocaleTag by mutableStateOf("")
+    private var autoCloseOnComplete by mutableStateOf(false)
     private val prefs by lazy { getSharedPreferences("otd_prefs", MODE_PRIVATE) }
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    private val soundPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            lifecycleScope.launch {
-                c.settingsStore.updateSound { it.copy(preset = SoundPreset.CUSTOM, customSoundUri = uri.toString()) }
-            }
-        }
-    }
     private val dirPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri != null) {
             runCatching {
@@ -73,8 +70,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun defaultSaveDir(): String {
-        return getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath
+        val publicDownloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        return if (publicDownloads != null && (publicDownloads.exists() || publicDownloads.mkdirs())) {
+            publicDownloads.absolutePath
+        } else {
+            getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.absolutePath
+                ?: getExternalFilesDir(null)?.absolutePath
+                ?: filesDir.absolutePath
+        }
     }
 
     private fun startEngineFor(t: DownloadTask) {
@@ -103,9 +108,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun deleteLocalFileIfPresent(t: DownloadTask) {
+        runCatching {
+            val target = File(t.saveDir, t.name)
+            if (target.exists()) target.deleteRecursively()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         downloadDir = prefs.getString("download_dir", null) ?: defaultSaveDir()
+        selectedLocaleTag = prefs.getString("locale_tag", "") ?: ""
+        autoCloseOnComplete = prefs.getBoolean("auto_close_on_complete", false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -115,10 +129,22 @@ class MainActivity : AppCompatActivity() {
             val loadedSettings by c.settingsStore.settings.collectAsStateWithLifecycle(initialValue = null)
             val settings = loadedSettings ?: return@setContent
             val tasks by c.taskRepository.observeTasks().collectAsStateWithLifecycle(emptyList())
-            val seeding by c.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(emptyList())
             val latestTasks by rememberUpdatedState(tasks)
+            var hadActiveDownload by remember { mutableStateOf(false) }
 
-            LaunchedEffect(settings.sound) { c.soundManager.syncChannels(settings.sound) }
+            LaunchedEffect(tasks, autoCloseOnComplete) {
+                val activeCount = tasks.count { it.status == TaskStatus.DOWNLOADING }
+                if (activeCount > 0) {
+                    hadActiveDownload = true
+                } else if (hadActiveDownload && autoCloseOnComplete && tasks.isNotEmpty()) {
+                    val allDone = tasks.all { it.status == TaskStatus.COMPLETED || it.status == TaskStatus.SEEDING }
+                    if (allDone) {
+                        hadActiveDownload = false
+                        runCatching { stopService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
+                        finishAndRemoveTask()
+                    }
+                }
+            }
 
             LaunchedEffect(Unit) {
                 var lastUpdate = 0L
@@ -132,8 +158,14 @@ class MainActivity : AppCompatActivity() {
                     } else {
                         t.progress
                     }
+                    val nextStatus = if (snap.totalBytes > 0L && snap.downloadedBytes >= snap.totalBytes) {
+                        if (t.seeding.seedEnabled) TaskStatus.SEEDING else TaskStatus.COMPLETED
+                    } else {
+                        t.status
+                    }
                     c.taskRepository.save(
                         t.copy(
+                            status = nextStatus,
                             downloadSpeed = snap.downloadSpeedBps,
                             uploadSpeed = snap.uploadSpeedBps,
                             downloadedBytes = snap.downloadedBytes,
@@ -148,8 +180,10 @@ class MainActivity : AppCompatActivity() {
                 if (!settings.disclaimerAccepted) {
                     DisclaimerScreen { lifecycleScope.launch { c.settingsStore.acceptDisclaimer() } }
                 } else {
-                    var tab by rememberSaveable { mutableIntStateOf(0) }
+                    var tab by rememberSaveable { mutableIntStateOf(0) } // 0=Tasks, 1=Settings
                     var showAdd by remember { mutableStateOf(incomingUri.isNotBlank()) }
+                    var fileTask by remember { mutableStateOf<DownloadTask?>(null) }
+                    var fileEntries by remember { mutableStateOf<List<TorrentFileEntry>>(emptyList()) }
 
                     LaunchedEffect(incomingUri) {
                         if (incomingUri.isNotBlank()) {
@@ -164,8 +198,7 @@ class MainActivity : AppCompatActivity() {
                             bottomBar = {
                                 if (!wide) NavigationBar {
                                     NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Download, null) }, label = { Text(stringResource(I18nR.string.tab_tasks)) })
-                                    NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Upload, null) }, label = { Text(stringResource(I18nR.string.tab_seeding)) })
-                                    NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
+                                    NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
                                 }
                             },
                             floatingActionButton = {
@@ -175,8 +208,7 @@ class MainActivity : AppCompatActivity() {
                             Row(Modifier.fillMaxSize().padding(pad)) {
                                 if (wide) NavigationRail {
                                     NavigationRailItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Download, null) }, label = { Text(stringResource(I18nR.string.tab_tasks)) })
-                                    NavigationRailItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Upload, null) }, label = { Text(stringResource(I18nR.string.tab_seeding)) })
-                                    NavigationRailItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
+                                    NavigationRailItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(I18nR.string.tab_settings)) })
                                 }
                                 Box(Modifier.weight(1f).fillMaxHeight()) {
                                     when (tab) {
@@ -223,37 +255,46 @@ class MainActivity : AppCompatActivity() {
                                                     }
                                                 }
                                             },
-                                            onDelete = { t ->
+                                            onDelete = { t, deleteFiles ->
                                                 lifecycleScope.launch(Dispatchers.IO) {
                                                     runCatching { c.httpEngine.pause(t.id) }
-                                                    runCatching { c.btEngine.removeTask(t.id, false) }
+                                                    runCatching { c.btEngine.removeTask(t.id, deleteFiles) }
+                                                    if (deleteFiles) deleteLocalFileIfPresent(t)
                                                     c.taskRepository.delete(t.id)
                                                 }
                                             },
                                             onToggleSeed = { t, e -> lifecycleScope.launch { c.seedingManager.toggleTaskSeeding(t.id, e) } },
-                                            onBatchSeed = { ids, e -> lifecycleScope.launch { c.seedingManager.setBatchSeeding(ids, e) } }
+                                            onBatchSeed = { ids, e -> lifecycleScope.launch { c.seedingManager.setBatchSeeding(ids, e) } },
+                                            onOpenFiles = { t ->
+                                                fileTask = t
+                                                lifecycleScope.launch(Dispatchers.IO) {
+                                                    val impl = c.btEngine as? LibtorrentEngineImpl
+                                                    fileEntries = impl?.getTaskFiles(t.id) ?: emptyList()
+                                                }
+                                            }
                                         )
-                                        1 -> SeedingScreen(
-                                            settings.seeding, seeding, wide,
-                                            onToggleGlobal = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
-                                            onToggleTask = { id, e -> lifecycleScope.launch { c.seedingManager.toggleTaskSeeding(id, e) } },
-                                            onStopAll = { lifecycleScope.launch { c.seedingManager.stopAllSeeding() } }
-                                        )
-                                        2 -> SettingsScreen(
+                                        1 -> SettingsScreen(
                                             settings = settings,
                                             onThemeChange = { m -> lifecycleScope.launch { c.settingsStore.setTheme(m) } },
-                                            onLanguageChange = { l ->
-                                                if (l != settings.language) {
-                                                    lifecycleScope.launch { c.settingsStore.setLanguage(l) }
-                                                    LocaleManager.apply(l)
-                                                }
-                                            },
+                                            onLanguageChange = {},
                                             onGlobalSeedToggle = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
-                                            onSoundUpdate = { fn -> lifecycleScope.launch { c.settingsStore.updateSound(fn) } },
+                                            onSoundUpdate = {},
                                             onRequestBatteryWhitelist = { startActivity(BatteryOptimizationHelper.createRequestIntent(this@MainActivity)) },
-                                            onPickCustomSound = { soundPicker.launch(arrayOf("audio/*")) },
+                                            onPickCustomSound = {},
                                             downloadDir = downloadDir,
-                                            onPickDownloadDir = { dirPicker.launch(null) }
+                                            onPickDownloadDir = { dirPicker.launch(null) },
+                                            selectedLocaleTag = selectedLocaleTag,
+                                            onSelectLocaleTag = { tag ->
+                                                selectedLocaleTag = tag
+                                                prefs.edit().putString("locale_tag", tag).apply()
+                                                val locales = if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
+                                                AppCompatDelegate.setApplicationLocales(locales)
+                                            },
+                                            autoCloseOnComplete = autoCloseOnComplete,
+                                            onToggleAutoCloseOnComplete = { enabled ->
+                                                autoCloseOnComplete = enabled
+                                                prefs.edit().putBoolean("auto_close_on_complete", enabled).apply()
+                                            }
                                         )
                                     }
                                 }
@@ -293,6 +334,26 @@ class MainActivity : AppCompatActivity() {
                         },
                         { incomingUri = ""; showAdd = false }
                     )
+                    fileTask?.let { t ->
+                        FileSelectionSheet(
+                            taskName = t.name,
+                            files = fileEntries,
+                            onRefresh = {
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    val impl = c.btEngine as? LibtorrentEngineImpl
+                                    fileEntries = impl?.getTaskFiles(t.id) ?: emptyList()
+                                }
+                            },
+                            onApply = { selected ->
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    val impl = c.btEngine as? LibtorrentEngineImpl
+                                    impl?.setFilePriorities(t.id, selected)
+                                }
+                                fileTask = null
+                            },
+                            onDismiss = { fileTask = null }
+                        )
+                    }
                 }
             }
         }
