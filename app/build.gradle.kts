@@ -16,13 +16,13 @@ android {
     compileSdk = 34
     defaultConfig {
         applicationId = "com.opentorrent.downloader"
-        minSdk = 29
+        minSdk = 26
         targetSdk = 34
         versionCode = baseCode + gitCommitCount()
         versionName = (project.findProperty("OTD_VERSION_NAME") as String?) ?: "1.0.0"
         resourceConfigurations += listOf("en", "zh-rCN", "zh-rTW", "ko", "ja")
     }
-    splits { abi { isEnable = true; reset(); include("arm64-v8a", "armeabi-v7a"); isUniversalApk = true } }
+    splits { abi { isEnable = true; reset(); include("arm64-v8a", "armeabi-v7a"); isUniversalApk = false } }
     signingConfigs {
         if (hasStore) create("shared") {
             storeFile = storeF
