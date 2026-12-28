@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -30,11 +31,14 @@ import com.opentorrent.service.DownloadForegroundService
 import com.opentorrent.theme.OpenTorrentTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.net.URLDecoder
 import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
     private val c get() = (application as OpenTorrentApp).container
     private var incomingUri by mutableStateOf("")
+    private var downloadDir by mutableStateOf("")
+    private val prefs by lazy { getSharedPreferences("otd_prefs", MODE_PRIVATE) }
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val soundPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
@@ -44,21 +48,64 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+    private val dirPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+            val resolved = resolveTreeUriToPath(uri)
+            if (resolved != null) {
+                downloadDir = resolved
+                prefs.edit().putString("download_dir", resolved).apply()
+            }
+        }
+    }
+
+    private fun resolveTreeUriToPath(uri: Uri): String? {
+        val docId = DocumentsContract.getTreeDocumentId(uri) ?: return null
+        return if (docId.startsWith("primary:")) {
+            "/storage/emulated/0/" + docId.removePrefix("primary:")
+        } else {
+            null
+        }
+    }
+
+    private fun defaultSaveDir(): String {
+        return getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath
+    }
 
     private fun startEngineFor(t: DownloadTask) {
-        val saveDir = getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath
+        val dir = t.saveDir.ifBlank { downloadDir.ifBlank { defaultSaveDir() } }
         lifecycleScope.launch(Dispatchers.IO) {
-            runCatching {
-                if (t.type == TaskType.MAGNET) {
-                    c.btEngine.addMagnet(t.id, t.sourceUri, saveDir, false)
+            try {
+                if (t.type == TaskType.MAGNET || t.sourceUri.startsWith("magnet:", true)) {
+                    c.btEngine.addMagnet(t.id, t.sourceUri, dir, false)
                     c.btEngine.resumeTask(t.id)
                 }
+            } catch (e: Throwable) {
+                c.taskRepository.save(
+                    t.copy(
+                        status = TaskStatus.ERROR,
+                        errorMessage = "${e.javaClass.simpleName}: ${e.message ?: "unknown error"}"
+                    )
+                )
             }
+        }
+    }
+
+    private fun pauseEngineFor(t: DownloadTask) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { c.httpEngine.pause(t.id) }
+            runCatching { c.btEngine.pauseTask(t.id) }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        downloadDir = prefs.getString("download_dir", null) ?: defaultSaveDir()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -89,6 +136,8 @@ class MainActivity : AppCompatActivity() {
                         t.copy(
                             downloadSpeed = snap.downloadSpeedBps,
                             uploadSpeed = snap.uploadSpeedBps,
+                            downloadedBytes = snap.downloadedBytes,
+                            totalBytes = snap.totalBytes,
                             progress = progress
                         )
                     )
@@ -139,11 +188,10 @@ class MainActivity : AppCompatActivity() {
                                             onPauseResume = { t ->
                                                 lifecycleScope.launch {
                                                     if (t.status == TaskStatus.DOWNLOADING) {
-                                                        c.httpEngine.pause(t.id)
-                                                        c.btEngine.pauseTask(t.id)
-                                                        c.taskRepository.save(TaskStateMachine().pause(t))
+                                                        pauseEngineFor(t)
+                                                        c.taskRepository.save(t.copy(status = TaskStatus.PAUSED, downloadSpeed = 0L, uploadSpeed = 0L))
                                                     } else {
-                                                        val resumed = TaskStateMachine().resume(t)
+                                                        val resumed = t.copy(status = TaskStatus.DOWNLOADING, errorMessage = null)
                                                         c.taskRepository.save(resumed)
                                                         startEngineFor(resumed)
                                                         runCatching { startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
@@ -158,7 +206,7 @@ class MainActivity : AppCompatActivity() {
                                                             it.status != TaskStatus.SEEDING
                                                     }
                                                     toResume.forEach { t ->
-                                                        val resumed = TaskStateMachine().resume(t)
+                                                        val resumed = t.copy(status = TaskStatus.DOWNLOADING, errorMessage = null)
                                                         c.taskRepository.save(resumed)
                                                         startEngineFor(resumed)
                                                     }
@@ -170,16 +218,15 @@ class MainActivity : AppCompatActivity() {
                                             onPauseAll = {
                                                 lifecycleScope.launch {
                                                     tasks.filter { it.status == TaskStatus.DOWNLOADING }.forEach { t ->
-                                                        c.httpEngine.pause(t.id)
-                                                        c.btEngine.pauseTask(t.id)
-                                                        c.taskRepository.save(TaskStateMachine().pause(t))
+                                                        pauseEngineFor(t)
+                                                        c.taskRepository.save(t.copy(status = TaskStatus.PAUSED, downloadSpeed = 0L, uploadSpeed = 0L))
                                                     }
                                                 }
                                             },
                                             onDelete = { t ->
-                                                lifecycleScope.launch {
-                                                    c.httpEngine.pause(t.id)
-                                                    c.btEngine.removeTask(t.id, false)
+                                                lifecycleScope.launch(Dispatchers.IO) {
+                                                    runCatching { c.httpEngine.pause(t.id) }
+                                                    runCatching { c.btEngine.removeTask(t.id, false) }
                                                     c.taskRepository.delete(t.id)
                                                 }
                                             },
@@ -193,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                                             onStopAll = { lifecycleScope.launch { c.seedingManager.stopAllSeeding() } }
                                         )
                                         2 -> SettingsScreen(
-                                            settings,
+                                            settings = settings,
                                             onThemeChange = { m -> lifecycleScope.launch { c.settingsStore.setTheme(m) } },
                                             onLanguageChange = { l ->
                                                 if (l != settings.language) {
@@ -204,7 +251,9 @@ class MainActivity : AppCompatActivity() {
                                             onGlobalSeedToggle = { e -> lifecycleScope.launch { c.seedingManager.setGlobalSeeding(e) } },
                                             onSoundUpdate = { fn -> lifecycleScope.launch { c.settingsStore.updateSound(fn) } },
                                             onRequestBatteryWhitelist = { startActivity(BatteryOptimizationHelper.createRequestIntent(this@MainActivity)) },
-                                            onPickCustomSound = { soundPicker.launch(arrayOf("audio/*")) }
+                                            onPickCustomSound = { soundPicker.launch(arrayOf("audio/*")) },
+                                            downloadDir = downloadDir,
+                                            onPickDownloadDir = { dirPicker.launch(null) }
                                         )
                                     }
                                 }
@@ -218,16 +267,20 @@ class MainActivity : AppCompatActivity() {
                         { uri, seed, segs, limit, startNow ->
                             val type = if (uri.startsWith("magnet:", true)) TaskType.MAGNET else TaskType.HTTP
                             val id = UUID.randomUUID().toString()
-                            val rawTask = DownloadTask(
-                                id, type,
-                                uri.substringAfter("dn=").substringBefore("&").ifBlank { "download_${id.take(6)}" },
-                                uri,
-                                getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath,
+                            val decodedName = runCatching {
+                                if (uri.contains("dn=")) URLDecoder.decode(uri.substringAfter("dn=").substringBefore("&"), "UTF-8") else ""
+                            }.getOrDefault("")
+                            val task = DownloadTask(
+                                id = id,
+                                type = type,
+                                name = decodedName.ifBlank { "download_${id.take(6)}" },
+                                sourceUri = uri,
+                                saveDir = downloadDir.ifBlank { defaultSaveDir() },
+                                status = if (startNow) TaskStatus.DOWNLOADING else TaskStatus.PAUSED,
                                 segmentCount = segs,
                                 downloadLimitKBps = limit,
                                 seeding = SeedingConfig(seed, settings.seeding.defaultSeedRatioLimit, settings.seeding.defaultSeedTimeLimitMinutes, settings.seeding.globalUploadLimitKBps)
                             )
-                            val task = if (startNow) TaskStateMachine().resume(rawTask) else TaskStateMachine().pause(rawTask)
                             lifecycleScope.launch {
                                 c.taskRepository.save(task)
                                 if (startNow) {
