@@ -1,10 +1,10 @@
 {
   "app_name": {
-    "en": "OpenTorrentDownloader",
-    "zh-rCN": "OpenTorrentDownloader",
-    "zh-rTW": "OpenTorrentDownloader",
-    "ko": "OpenTorrentDownloader",
-    "ja": "OpenTorrentDownloader"
+    "en": "Magnet Downloader",
+    "zh-rCN": "磁力下载器",
+    "zh-rTW": "磁力下載器",
+    "ko": "마그넷 다운로더",
+    "ja": "マグネットダウンローダー"
   },
   "tab_tasks": {
     "en": "Tasks",
