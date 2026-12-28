@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -190,22 +191,53 @@ fun TasksScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskSheet(
-    initialUri: String, defaultSeedEnabled: Boolean, defaultSegments: Int,
-    onSubmit: (String, Boolean, Int, Int) -> Unit, onDismiss: () -> Unit
+    initialUri: String,
+    defaultSeedEnabled: Boolean,
+    defaultSegments: Int,
+    onSubmit: (uri: String, seed: Boolean, segs: Int, limit: Int, startNow: Boolean) -> Unit,
+    onDismiss: () -> Unit
 ) {
     var uri by remember(initialUri) { mutableStateOf(initialUri) }
     var seed by remember(defaultSeedEnabled) { mutableStateOf(defaultSeedEnabled) }
     var segs by remember(defaultSegments) { mutableIntStateOf(defaultSegments) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Text(stringResource(I18nR.string.add_task), style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(uri, { uri = it }, label = { Text("Magnet / HTTP(S) URL") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(
+                value = uri,
+                onValueChange = { uri = it },
+                label = { Text("Magnet / HTTP(S) URL") },
+                maxLines = 4,
+                modifier = Modifier.fillMaxWidth()
+            )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(I18nR.string.seed_after_complete), Modifier.weight(1f)); Switch(seed, { seed = it })
+                Text(stringResource(I18nR.string.seed_after_complete), Modifier.weight(1f))
+                Switch(seed, { seed = it })
             }
             Text("Segments: $segs")
             Slider(segs.toFloat(), { segs = it.toInt() }, valueRange = 1f..32f)
-            Button({ onSubmit(uri.trim(), seed, segs, 0) }, enabled = uri.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(I18nR.string.add_task)) }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { onSubmit(uri.trim(), seed, segs, 0, false) },
+                    enabled = uri.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("僅新增")
+                }
+                Button(
+                    onClick = { onSubmit(uri.trim(), seed, segs, 0, true) },
+                    enabled = uri.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("立即下載")
+                }
+            }
             Spacer(Modifier.height(12.dp))
         }
     }
