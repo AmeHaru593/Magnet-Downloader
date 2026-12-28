@@ -28,6 +28,7 @@ import com.opentorrent.model.*
 import com.opentorrent.service.BatteryOptimizationHelper
 import com.opentorrent.service.DownloadForegroundService
 import com.opentorrent.theme.OpenTorrentTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -44,6 +45,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun startEngineFor(t: DownloadTask) {
+        val saveDir = getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                if (t.type == TaskType.MAGNET) {
+                    c.btEngine.addMagnet(t.id, t.uri, saveDir, false)
+                    c.btEngine.resumeTask(t.id)
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -56,8 +69,31 @@ class MainActivity : AppCompatActivity() {
             val settings = loadedSettings ?: return@setContent
             val tasks by c.taskRepository.observeTasks().collectAsStateWithLifecycle(emptyList())
             val seeding by c.taskRepository.observeSeedingTasks().collectAsStateWithLifecycle(emptyList())
+            val latestTasks by rememberUpdatedState(tasks)
 
             LaunchedEffect(settings.sound) { c.soundManager.syncChannels(settings.sound) }
+
+            LaunchedEffect(Unit) {
+                var lastUpdate = 0L
+                c.btEngine.statsFlow.collect { snap ->
+                    val now = System.currentTimeMillis()
+                    if (now - lastUpdate < 800L) return@collect
+                    val t = latestTasks.firstOrNull { it.id == snap.taskId } ?: return@collect
+                    lastUpdate = now
+                    val progress = if (snap.totalBytes > 0L) {
+                        (snap.downloadedBytes.toFloat() / snap.totalBytes.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        t.progress
+                    }
+                    c.taskRepository.save(
+                        t.copy(
+                            downloadSpeed = snap.downloadSpeedBps,
+                            uploadSpeed = snap.uploadSpeedBps,
+                            progress = progress
+                        )
+                    )
+                }
+            }
 
             OpenTorrentTheme(settings.themeMode) {
                 if (!settings.disclaimerAccepted) {
@@ -65,6 +101,14 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     var tab by rememberSaveable { mutableIntStateOf(0) }
                     var showAdd by remember { mutableStateOf(incomingUri.isNotBlank()) }
+
+                    LaunchedEffect(incomingUri) {
+                        if (incomingUri.isNotBlank()) {
+                            tab = 0
+                            showAdd = true
+                        }
+                    }
+
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         val wide = maxWidth >= 600.dp
                         Scaffold(
@@ -99,8 +143,10 @@ class MainActivity : AppCompatActivity() {
                                                         c.btEngine.pauseTask(t.id)
                                                         c.taskRepository.save(TaskStateMachine().pause(t))
                                                     } else {
-                                                        c.taskRepository.save(TaskStateMachine().resume(t))
-                                                        startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
+                                                        val resumed = TaskStateMachine().resume(t)
+                                                        c.taskRepository.save(resumed)
+                                                        startEngineFor(resumed)
+                                                        runCatching { startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
                                                     }
                                                 }
                                             },
@@ -112,10 +158,12 @@ class MainActivity : AppCompatActivity() {
                                                             it.status != TaskStatus.SEEDING
                                                     }
                                                     toResume.forEach { t ->
-                                                        c.taskRepository.save(TaskStateMachine().resume(t))
+                                                        val resumed = TaskStateMachine().resume(t)
+                                                        c.taskRepository.save(resumed)
+                                                        startEngineFor(resumed)
                                                     }
                                                     if (toResume.isNotEmpty()) {
-                                                        startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
+                                                        runCatching { startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
                                                     }
                                                 }
                                             },
@@ -167,10 +215,10 @@ class MainActivity : AppCompatActivity() {
                         incomingUri,
                         settings.seeding.seedGlobalEnabled,
                         settings.defaultSegmentCount,
-                        { uri, seed, segs, limit ->
+                        { uri, seed, segs, limit, startNow ->
                             val type = if (uri.startsWith("magnet:", true)) TaskType.MAGNET else TaskType.HTTP
                             val id = UUID.randomUUID().toString()
-                            val task = DownloadTask(
+                            val rawTask = DownloadTask(
                                 id, type,
                                 uri.substringAfter("dn=").substringBefore("&").ifBlank { "download_${id.take(6)}" },
                                 uri,
@@ -179,9 +227,13 @@ class MainActivity : AppCompatActivity() {
                                 downloadLimitKBps = limit,
                                 seeding = SeedingConfig(seed, settings.seeding.defaultSeedRatioLimit, settings.seeding.defaultSeedTimeLimitMinutes, settings.seeding.globalUploadLimitKBps)
                             )
+                            val task = if (startNow) TaskStateMachine().resume(rawTask) else TaskStateMachine().pause(rawTask)
                             lifecycleScope.launch {
                                 c.taskRepository.save(task)
-                                startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java))
+                                if (startNow) {
+                                    startEngineFor(task)
+                                    runCatching { startForegroundService(Intent(this@MainActivity, DownloadForegroundService::class.java)) }
+                                }
                             }
                             incomingUri = ""
                             showAdd = false
