@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
                 if (t.type == TaskType.MAGNET) {
-                    c.btEngine.addMagnet(t.id, t.uri, saveDir, false)
+                    c.btEngine.addMagnet(t.id, t.sourceUri, saveDir, false)
                     c.btEngine.resumeTask(t.id)
                 }
             }
