@@ -11,10 +11,7 @@
     "ar": "منزّل روابط مغناطيسية",
     "fr": "Téléchargeur Magnet",
     "ms": "Pemuat Turun Magnet",
-    "my": "မက်ဂနက် ဒေါင်းလုဒ်လုပ်သူ",
-    "sw": "Kipakuzi cha Magnet",
-    "pt": "Baixador Magnet",
-    "tl": "Magnet Downloader"
+    "pt": "Baixador Magnet"
   },
   "tab_tasks": {
     "en": "Tasks",
@@ -28,10 +25,7 @@
     "ar": "المهام",
     "fr": "Tâches",
     "ms": "Tugas",
-    "my": "လုပ်ငန်းများ",
-    "sw": "Kazi",
-    "pt": "Tarefas",
-    "tl": "Mga Gawain"
+    "pt": "Tarefas"
   },
   "tab_seeding": {
     "en": "Seeding",
@@ -45,10 +39,7 @@
     "ar": "البذر",
     "fr": "Partage",
     "ms": "Berkongsi (Seed)",
-    "my": "မျှဝေနေသည်",
-    "sw": "Kushiriki",
-    "pt": "Semeando",
-    "tl": "Pagbabahagi (Seed)"
+    "pt": "Semeando"
   },
   "tab_settings": {
     "en": "Settings",
@@ -62,10 +53,7 @@
     "ar": "الإعدادات",
     "fr": "Paramètres",
     "ms": "Tetapan",
-    "my": "ဆက်တင်များ",
-    "sw": "Mipangilio",
-    "pt": "Configurações",
-    "tl": "Mga Setting"
+    "pt": "Configurações"
   },
   "filter_all": {
     "en": "All",
@@ -79,10 +67,7 @@
     "ar": "الكل",
     "fr": "Tout",
     "ms": "Semua",
-    "my": "အားလုံး",
-    "sw": "Zote",
-    "pt": "Todos",
-    "tl": "Lahat"
+    "pt": "Todos"
   },
   "status_downloading": {
     "en": "Downloading",
@@ -96,10 +81,7 @@
     "ar": "جارٍ التنزيل",
     "fr": "Téléchargement",
     "ms": "Memuat turun",
-    "my": "ဒေါင်းလုဒ်လုပ်နေသည်",
-    "sw": "Inapakua",
-    "pt": "Baixando",
-    "tl": "Nagda-download"
+    "pt": "Baixando"
   },
   "status_seeding": {
     "en": "Seeding",
@@ -113,10 +95,7 @@
     "ar": "قيد البذر",
     "fr": "En partage",
     "ms": "Sedang berkongsi",
-    "my": "မျှဝေနေသည်",
-    "sw": "Inashiriki",
-    "pt": "Semeando",
-    "tl": "Nagse-seed"
+    "pt": "Semeando"
   },
   "status_completed": {
     "en": "Complete",
@@ -130,10 +109,7 @@
     "ar": "مكتمل",
     "fr": "Terminé",
     "ms": "Selesai",
-    "my": "ပြီးပါပြီ",
-    "sw": "Imekamilika",
-    "pt": "Concluído",
-    "tl": "Tapos na"
+    "pt": "Concluído"
   },
   "add_task": {
     "en": "Add Task",
@@ -147,10 +123,7 @@
     "ar": "إضافة مهمة",
     "fr": "Ajouter une tâche",
     "ms": "Tambah Tugas",
-    "my": "လုပ်ငန်းထည့်ရန်",
-    "sw": "Ongeza Kazi",
-    "pt": "Adicionar tarefa",
-    "tl": "Magdagdag ng Gawain"
+    "pt": "Adicionar tarefa"
   },
   "add_only": {
     "en": "Add Only",
@@ -164,10 +137,7 @@
     "ar": "إضافة فقط",
     "fr": "Ajouter seulement",
     "ms": "Tambah Sahaja",
-    "my": "ထည့်ရုံသာ",
-    "sw": "Ongeza tu",
-    "pt": "Apenas adicionar",
-    "tl": "Idagdag Lang"
+    "pt": "Apenas adicionar"
   },
   "download_now": {
     "en": "Download Now",
@@ -181,10 +151,7 @@
     "ar": "تنزيل الآن",
     "fr": "Télécharger",
     "ms": "Muat Turun Sekarang",
-    "my": "ယခုဒေါင်းလုဒ်လုပ်ရန်",
-    "sw": "Pakua Sasa",
-    "pt": "Baixar agora",
-    "tl": "I-download Ngayon"
+    "pt": "Baixar agora"
   },
   "empty_tasks": {
     "en": "Tap + to add a magnet link",
@@ -198,10 +165,7 @@
     "ar": "اضغط + لإضافة رابط مغناطيسي",
     "fr": "Appuyez sur + pour ajouter un lien magnet",
     "ms": "Ketik + untuk menambah pautan magnet",
-    "my": "မက်ဂနက်လင့်ခ်ထည့်ရန် + ကိုနှိပ်ပါ",
-    "sw": "Gusa + kuongeza kiungo cha magnet",
-    "pt": "Toque em + para adicionar um link magnet",
-    "tl": "I-tap ang + upang magdagdag ng magnet link"
+    "pt": "Toque em + para adicionar um link magnet"
   },
   "resume_all": {
     "en": "Resume All",
@@ -215,10 +179,7 @@
     "ar": "استئناف الكل",
     "fr": "Tout reprendre",
     "ms": "Sambung Semua",
-    "my": "အားလုံးပြန်စရန်",
-    "sw": "Endelea Zote",
-    "pt": "Retomar tudo",
-    "tl": "Ipagpatuloy Lahat"
+    "pt": "Retomar tudo"
   },
   "pause_all": {
     "en": "Pause All",
@@ -232,10 +193,7 @@
     "ar": "إيقاف الكل مؤقتاً",
     "fr": "Tout mettre en pause",
     "ms": "Jeda Semua",
-    "my": "အားလုံးရပ်နားရန်",
-    "sw": "Sitisha Zote",
-    "pt": "Pausar tudo",
-    "tl": "I-pause Lahat"
+    "pt": "Pausar tudo"
   },
   "seed_on": {
     "en": "Seed ON",
@@ -249,10 +207,7 @@
     "ar": "البذر مفعل",
     "fr": "Partage ON",
     "ms": "Seed AKTIF",
-    "my": "မျှဝေမှု ဖွင့်",
-    "sw": "Shiriki: ON",
-    "pt": "Semear ON",
-    "tl": "I-seed: ON"
+    "pt": "Semear ON"
   },
   "seed_off": {
     "en": "Seed OFF",
@@ -266,10 +221,7 @@
     "ar": "البذر متوقف",
     "fr": "Partage OFF",
     "ms": "Seed MATI",
-    "my": "မျှဝေမှု ပိတ်",
-    "sw": "Shiriki: OFF",
-    "pt": "Semear OFF",
-    "tl": "I-seed: OFF"
+    "pt": "Semear OFF"
   },
   "seed_after_complete": {
     "en": "Seed after completion",
@@ -283,10 +235,7 @@
     "ar": "البذر بعد الاكتمال",
     "fr": "Partager après fin",
     "ms": "Seed selepas selesai",
-    "my": "ပြီးလျှင်မျှဝေရန်",
-    "sw": "Shiriki baada ya kumaliza",
-    "pt": "Semear ao concluir",
-    "tl": "I-seed pagkatapos"
+    "pt": "Semear ao concluir"
   },
   "disclaimer_title": {
     "en": "Usage Notice",
@@ -300,10 +249,7 @@
     "ar": "إشعار الاستخدام",
     "fr": "Avis d'utilisation",
     "ms": "Notis Penggunaan",
-    "my": "အသုံးပြုမှု သတိပေးချက်",
-    "sw": "Notisi ya Matumizi",
-    "pt": "Aviso de uso",
-    "tl": "Paunawa sa Paggamit"
+    "pt": "Aviso de uso"
   },
   "disclaimer_body": {
     "en": "Magnet Downloader is a magnet link download tool. Only download content you have the right to download.",
@@ -317,10 +263,7 @@
     "ar": "منزّل روابط مغناطيسية مخصص فقط لتنزيل المحتوى الذي لديك حق تنزيله.",
     "fr": "Téléchargeur Magnet sert uniquement à télécharger du contenu que vous avez le droit de télécharger.",
     "ms": "Pemuat Turun Magnet hanya untuk memuat turun kandungan yang anda berhak muat turun.",
-    "my": "သင်ဒေါင်းလုဒ်လုပ်ခွင့်ရှိသော အကြောင်းအရာများကိုသာ ဒေါင်းလုဒ်လုပ်ပါ။",
-    "sw": "Pakua maudhui ambayo una haki ya kuyapakua pekee.",
-    "pt": "Baixador Magnet destina-se apenas a baixar conteúdo que você tem direito de baixar.",
-    "tl": "I-download lamang ang content na may karapatan kang i-download."
+    "pt": "Baixador Magnet destina-se apenas a baixar conteúdo que você tem direito de baixar."
   },
   "disclaimer_accept": {
     "en": "I Agree & Continue",
@@ -334,10 +277,7 @@
     "ar": "أوافق ومتابعة",
     "fr": "Accepter et continuer",
     "ms": "Setuju & Teruskan",
-    "my": "သဘောတူပြီး ဆက်လုပ်ရန်",
-    "sw": "Kubali na Endelea",
-    "pt": "Concordar e continuar",
-    "tl": "Sumang-ayon at Magpatuloy"
+    "pt": "Concordar e continuar"
   },
   "seed_notice": {
     "en": "Uploading uses bandwidth. Make sure you have the right to share.",
@@ -351,10 +291,7 @@
     "ar": "الرفع يستهلك من باقة البيانات.",
     "fr": "L'envoi consomme de la bande passante.",
     "ms": "Muat naik menggunakan jalur lebar.",
-    "my": "အပ်လုဒ်တင်ခြင်းသည် အင်တာနက်ဒေတာသုံးစွဲပါသည်။",
-    "sw": "Kupakia kunatumia data.",
-    "pt": "O envio consome banda.",
-    "tl": "Gumagamit ng data ang pag-upload."
+    "pt": "O envio consome banda."
   },
   "theme_title": {
     "en": "Theme",
@@ -368,10 +305,7 @@
     "ar": "المظهر",
     "fr": "Thème",
     "ms": "Tema",
-    "my": "အပြင်အဆင်",
-    "sw": "Mandhari",
-    "pt": "Tema",
-    "tl": "Tema"
+    "pt": "Tema"
   },
   "theme_gentle": {
     "en": "Gentle",
@@ -385,10 +319,7 @@
     "ar": "لطيف",
     "fr": "Doux",
     "ms": "Lembut",
-    "my": "နူးညံ့",
-    "sw": "Laini",
-    "pt": "Suave",
-    "tl": "Malumanay"
+    "pt": "Suave"
   },
   "theme_sakura": {
     "en": "Sakura Cream",
@@ -402,10 +333,7 @@
     "ar": "كريم الساكورا",
     "fr": "Crème Sakura",
     "ms": "Krim Sakura",
-    "my": "ဆာကူရာခရင်မ်",
-    "sw": "Sakura",
-    "pt": "Creme Sakura",
-    "tl": "Krem na Sakura"
+    "pt": "Creme Sakura"
   },
   "theme_lavender": {
     "en": "Lavender Mist",
@@ -419,10 +347,7 @@
     "ar": "ضباب اللافندر",
     "fr": "Brume Lavande",
     "ms": "Kabus Lavender",
-    "my": "လာဗင်ဒါ",
-    "sw": "Lavenda",
-    "pt": "Névoa Lavanda",
-    "tl": "Ulap ng Lavender"
+    "pt": "Névoa Lavanda"
   },
   "theme_mint": {
     "en": "Mint Soda",
@@ -436,10 +361,7 @@
     "ar": "صودا النعناع",
     "fr": "Soda Menthe",
     "ms": "Soda Pudina",
-    "my": "ပူစီနံဆိုဒါ",
-    "sw": "Mnanaa",
-    "pt": "Soda de Menta",
-    "tl": "Soda ng Mint"
+    "pt": "Soda de Menta"
   },
   "theme_peach": {
     "en": "Peach Tea",
@@ -453,10 +375,7 @@
     "ar": "شاي الخوخ",
     "fr": "Thé Pêche",
     "ms": "Teh Pic",
-    "my": "မက်မွန်လက်ဖက်ရည်",
-    "sw": "Chai ya Peach",
-    "pt": "Chá de Pêssego",
-    "tl": "Tsaa ng Melokoton"
+    "pt": "Chá de Pêssego"
   },
   "theme_white": {
     "en": "Minimal White",
@@ -470,10 +389,7 @@
     "ar": "أبيض بسيط",
     "fr": "Blanc Minimal",
     "ms": "Putih Minimal",
-    "my": "အဖြူရောင်",
-    "sw": "Nyeupe",
-    "pt": "Branco Minimal",
-    "tl": "Simpleng Puti"
+    "pt": "Branco Minimal"
   },
   "theme_black": {
     "en": "Minimal Black",
@@ -487,10 +403,7 @@
     "ar": "أسود بسيط",
     "fr": "Noir Minimal",
     "ms": "Hitam Minimal",
-    "my": "အနက်ရောင်",
-    "sw": "Nyeusi",
-    "pt": "Preto Minimal",
-    "tl": "Simpleng Itim"
+    "pt": "Preto Minimal"
   },
   "theme_system": {
     "en": "Follow System",
@@ -504,10 +417,7 @@
     "ar": "اتباع النظام",
     "fr": "Suivre le système",
     "ms": "Ikut Sistem",
-    "my": "စနစ်အတိုင်း",
-    "sw": "Fuata Mfumo",
-    "pt": "Seguir sistema",
-    "tl": "Sundin ang System"
+    "pt": "Seguir sistema"
   },
   "language": {
     "en": "Language",
@@ -521,10 +431,7 @@
     "ar": "اللغة",
     "fr": "Langue",
     "ms": "Bahasa",
-    "my": "ဘာသာစကား",
-    "sw": "Lugha",
-    "pt": "Idioma",
-    "tl": "Wika"
+    "pt": "Idioma"
   },
   "download_location": {
     "en": "Download Location",
@@ -538,10 +445,7 @@
     "ar": "موقع التنزيل",
     "fr": "Emplacement de téléchargement",
     "ms": "Lokasi Muat Turun",
-    "my": "ဒေါင်းလုဒ်တည်နေရာ",
-    "sw": "Mahali pa Kupakua",
-    "pt": "Local de download",
-    "tl": "Lokasyon ng Download"
+    "pt": "Local de download"
   },
   "select_download_folder": {
     "en": "Select Download Folder",
@@ -555,10 +459,7 @@
     "ar": "اختيار مجلد التنزيل",
     "fr": "Choisir le dossier",
     "ms": "Pilih Folder Muat Turun",
-    "my": "ဒေါင်းလုဒ်ဖိုဒါရွေးရန်",
-    "sw": "Chagua Folda",
-    "pt": "Selecionar pasta",
-    "tl": "Pumili ng Folder"
+    "pt": "Selecionar pasta"
   },
   "auto_close_on_complete": {
     "en": "Close app when all downloads finish",
@@ -572,10 +473,7 @@
     "ar": "إغلاق التطبيق عند اكتمال الكل",
     "fr": "Fermer l'app à la fin des téléchargements",
     "ms": "Tutup aplikasi bila semua selesai",
-    "my": "အားလုံးပြီးလျှင် အက်ပ်ပိတ်ရန်",
-    "sw": "Funga programu zote zikimaliza",
-    "pt": "Fechar app ao concluir tudo",
-    "tl": "Isara ang app kapag tapos na lahat"
+    "pt": "Fechar app ao concluir tudo"
   },
   "delete_task_title": {
     "en": "Delete task?",
@@ -589,10 +487,7 @@
     "ar": "حذف المهمة؟",
     "fr": "Supprimer la tâche ?",
     "ms": "Padam tugas?",
-    "my": "လုပ်ငန်းဖျက်မလား?",
-    "sw": "Futa kazi?",
-    "pt": "Excluir tarefa?",
-    "tl": "Burahin ang gawain?"
+    "pt": "Excluir tarefa?"
   },
   "delete_with_files": {
     "en": "Also delete downloaded files",
@@ -606,10 +501,7 @@
     "ar": "حذف الملفات المنزّلة أيضاً",
     "fr": "Supprimer aussi les fichiers",
     "ms": "Padam juga fail yang dimuat turun",
-    "my": "ဒေါင်းလုဒ်ဖိုင်များပါ ဖျက်ရန်",
-    "sw": "Futa na faili zilizopakuliwa",
-    "pt": "Excluir também os arquivos",
-    "tl": "Burahin din ang mga file"
+    "pt": "Excluir também os arquivos"
   },
   "delete_confirm": {
     "en": "Delete",
@@ -623,10 +515,7 @@
     "ar": "حذف",
     "fr": "Supprimer",
     "ms": "Padam",
-    "my": "ဖျက်ရန်",
-    "sw": "Futa",
-    "pt": "Excluir",
-    "tl": "Burahin"
+    "pt": "Excluir"
   },
   "cancel": {
     "en": "Cancel",
@@ -640,10 +529,7 @@
     "ar": "إلغاء",
     "fr": "Annuler",
     "ms": "Batal",
-    "my": "ပယ်ဖျက်ရန်",
-    "sw": "Ghairi",
-    "pt": "Cancelar",
-    "tl": "Kanselahin"
+    "pt": "Cancelar"
   },
   "select_files_title": {
     "en": "Select files to download",
@@ -657,10 +543,7 @@
     "ar": "اختر الملفات للتنزيل",
     "fr": "Choisir les fichiers",
     "ms": "Pilih fail untuk dimuat turun",
-    "my": "ဒေါင်းလုဒ်လုပ်မည့်ဖိုင်ရွေးရန်",
-    "sw": "Chagua faili za kupakua",
-    "pt": "Selecionar arquivos",
-    "tl": "Piliin ang mga file"
+    "pt": "Selecionar arquivos"
   },
   "files_loading_hint": {
     "en": "Fetching file list from magnet link. Make sure the task is started, then tap Refresh.",
@@ -674,10 +557,7 @@
     "ar": "جارٍ جلب قائمة الملفات. تأكد من تشغيل المهمة ثم اضغط تحديث.",
     "fr": "Récupération des fichiers. Vérifiez que la tâche est lancée puis actualisez.",
     "ms": "Mendapatkan senarai fail. Pastikan tugas berjalan kemudian segar semula.",
-    "my": "ဖိုင်စာရင်းရယူနေပါသည်။ ပြန်လည်စစ်ဆေးရန် နှိပ်ပါ။",
-    "sw": "Inaleta orodha ya faili. Gusa Onyesha Upya.",
-    "pt": "Obtendo arquivos. Certifique-se de que a tarefa está ativa e atualize.",
-    "tl": "Kinukuha ang listahan ng file. I-tap ang I-refresh."
+    "pt": "Obtendo arquivos. Certifique-se de que a tarefa está ativa e atualize."
   },
   "refresh": {
     "en": "Refresh",
@@ -691,10 +571,7 @@
     "ar": "تحديث",
     "fr": "Actualiser",
     "ms": "Segar Semula",
-    "my": "ပြန်လည်စစ်ဆေး",
-    "sw": "Onyesha Upya",
-    "pt": "Atualizar",
-    "tl": "I-refresh"
+    "pt": "Atualizar"
   },
   "clear": {
     "en": "Clear",
@@ -708,10 +585,7 @@
     "ar": "مسح",
     "fr": "Effacer",
     "ms": "Kosongkan",
-    "my": "ရှင်းရန်",
-    "sw": "Futa",
-    "pt": "Limpar",
-    "tl": "I-clear"
+    "pt": "Limpar"
   },
   "apply": {
     "en": "Apply",
@@ -725,10 +599,7 @@
     "ar": "تطبيق",
     "fr": "Appliquer",
     "ms": "Gunakan",
-    "my": "အသုံးချရန်",
-    "sw": "Tumia",
-    "pt": "Aplicar",
-    "tl": "Ilapat"
+    "pt": "Aplicar"
   },
   "battery_opt_title": {
     "en": "Battery Optimization",
@@ -742,10 +613,7 @@
     "ar": "تحسين البطارية",
     "fr": "Optimisation batterie",
     "ms": "Pengoptimuman Bateri",
-    "my": "ဘက်ထရီထိန်းညှိမှု",
-    "sw": "Betri",
-    "pt": "Otimização de bateria",
-    "tl": "Pag-optimize ng Baterya"
+    "pt": "Otimização de bateria"
   },
   "global_seeding": {
     "en": "Global Seeding",
@@ -759,10 +627,7 @@
     "ar": "البذر العام",
     "fr": "Partage global",
     "ms": "Seeding Global",
-    "my": "မျှဝေမှု",
-    "sw": "Kushiriki",
-    "pt": "Seeding Global",
-    "tl": "Pangkalahatang Pag-seed"
+    "pt": "Seeding Global"
   },
   "stop_all_seeding": {
     "en": "Stop All",
@@ -776,10 +641,7 @@
     "ar": "إيقاف الكل",
     "fr": "Tout arrêter",
     "ms": "Henti Semua",
-    "my": "အားလုံးရပ်",
-    "sw": "Simamisha Zote",
-    "pt": "Parar tudo",
-    "tl": "Itigil Lahat"
+    "pt": "Parar tudo"
   },
   "empty_seeding": {
     "en": "No active seeding tasks",
@@ -793,10 +655,7 @@
     "ar": "لا توجد مهام بذر",
     "fr": "Aucun partage actif",
     "ms": "Tiada tugas seeding",
-    "my": "မျှဝေမှုမရှိပါ",
-    "sw": "Hakuna kazi za kushiriki",
-    "pt": "Sem tarefas semeando",
-    "tl": "Walang active seeding"
+    "pt": "Sem tarefas semeando"
   },
   "sound_title": {
     "en": "Notification Sound",
@@ -810,10 +669,7 @@
     "ar": "صوت الإشعار",
     "fr": "Son",
     "ms": "Bunyi",
-    "my": "အသံ",
-    "sw": "Sauti",
-    "pt": "Som",
-    "tl": "Tunog"
+    "pt": "Som"
   },
   "sound_mute": {
     "en": "Mute",
@@ -827,10 +683,7 @@
     "ar": "كتم",
     "fr": "Muet",
     "ms": "Senyap",
-    "my": "အသံပိတ်",
-    "sw": "Zima sauti",
-    "pt": "Silenciar",
-    "tl": "I-mute"
+    "pt": "Silenciar"
   },
   "sound_dnd": {
     "en": "Do Not Disturb",
@@ -844,10 +697,7 @@
     "ar": "عدم الإزعاج",
     "fr": "Ne pas déranger",
     "ms": "Jangan Ganggu",
-    "my": "အနှောင့်အယှက်မပေးရ",
-    "sw": "Usisumbue",
-    "pt": "Não perturbe",
-    "tl": "Huwag Istorbohin"
+    "pt": "Não perturbe"
   },
   "sound_custom": {
     "en": "Custom Sound",
@@ -861,10 +711,7 @@
     "ar": "صوت مخصص",
     "fr": "Son personnalisé",
     "ms": "Bunyi Tersuai",
-    "my": "စိတ်ကြိုက်အသံ",
-    "sw": "Sauti maalum",
-    "pt": "Som personalizado",
-    "tl": "Pasadyang Tunog"
+    "pt": "Som personalizado"
   },
   "url_input_label": {
     "en": "Magnet / HTTP(S) URL",
@@ -878,10 +725,7 @@
     "ar": "رابط Magnet / HTTP(S)",
     "fr": "Lien Magnet / HTTP(S)",
     "ms": "Pautan Magnet / HTTP(S)",
-    "my": "Magnet / HTTP(S) လင့်ခ်",
-    "sw": "Kiungo cha Magnet / HTTP(S)",
-    "pt": "Link Magnet / HTTP(S)",
-    "tl": "Link ng Magnet / HTTP(S)"
+    "pt": "Link Magnet / HTTP(S)"
   },
   "segments_label": {
     "en": "Segments: %1$d",
@@ -895,9 +739,6 @@
     "ar": "الأجزاء: %1$d",
     "fr": "Segments : %1$d",
     "ms": "Segmen: %1$d",
-    "my": "အပိုင်းများ: %1$d",
-    "sw": "Sehemu: %1$d",
-    "pt": "Segmentos: %1$d",
-    "tl": "Mga bahagi: %1$d"
+    "pt": "Segmentos: %1$d"
   }
 }

@@ -31,10 +31,7 @@ private val SUPPORTED_LOCALES: List<Pair<String, String>> = listOf(
     "ar" to "العربية",
     "fr" to "Français",
     "ms" to "Bahasa Melayu",
-    "my" to "မြန်မာ",
-    "sw" to "Kiswahili",
-    "pt" to "Português",
-    "tl" to "Filipino / Tagalog"
+    "pt" to "Português"
 )
 
 @OptIn(ExperimentalLayoutApi::class)

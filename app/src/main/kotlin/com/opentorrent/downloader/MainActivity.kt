@@ -5,6 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import java.util.Locale
+import android.content.res.Configuration
+import android.content.Context
 import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.activity.compose.setContent
@@ -38,6 +41,26 @@ import java.net.URLDecoder
 import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        val savedTag = newBase.getSharedPreferences("otd_prefs", Context.MODE_PRIVATE)
+            .getString("locale_tag", "") ?: ""
+        if (savedTag.isBlank()) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val locale = when (savedTag) {
+            "zh-CN" -> Locale.SIMPLIFIED_CHINESE
+            "zh-TW" -> Locale.TRADITIONAL_CHINESE
+            "id" -> Locale("in")
+            else -> Locale.forLanguageTag(savedTag)
+        }
+        Locale.setDefault(locale)
+        val config = Configuration(newBase.resources.configuration)
+        config.setLocale(locale)
+        config.setLayoutDirection(locale)
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     private val c get() = (application as OpenTorrentApp).container
     private var incomingUri by mutableStateOf("")
     private var downloadDir by mutableStateOf("")
@@ -119,10 +142,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         downloadDir = prefs.getString("download_dir", null) ?: defaultSaveDir()
         selectedLocaleTag = prefs.getString("locale_tag", "") ?: ""
-        val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        if (selectedLocaleTag.isNotBlank() && currentTags != selectedLocaleTag) {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selectedLocaleTag))
-        }
+
         autoCloseOnComplete = prefs.getBoolean("auto_close_on_complete", false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -289,10 +309,13 @@ class MainActivity : AppCompatActivity() {
                                             onPickDownloadDir = { dirPicker.launch(null) },
                                             selectedLocaleTag = selectedLocaleTag,
                                             onSelectLocaleTag = { tag ->
-                                                selectedLocaleTag = tag
-                                                prefs.edit().putString("locale_tag", tag).apply()
-                                                val locales = if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
-                                                AppCompatDelegate.setApplicationLocales(locales)
+                                                if (tag != selectedLocaleTag) {
+                                                    selectedLocaleTag = tag
+                                                    prefs.edit().putString("locale_tag", tag).commit()
+                                                    val locales = if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
+                                                    AppCompatDelegate.setApplicationLocales(locales)
+                                                    recreate()
+                                                }
                                             },
                                             autoCloseOnComplete = autoCloseOnComplete,
                                             onToggleAutoCloseOnComplete = { enabled ->
