@@ -1,0 +1,29 @@
+import json
+import pathlib
+import shutil
+from xml.sax.saxutils import escape
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = pathlib.Path(__file__).resolve().parent / "translations.json"
+RES_DIR = ROOT / "core-i18n" / "src" / "main" / "res"
+
+data = json.loads(SRC.read_text(encoding="utf-8"))
+locales = ["en", "zh-rCN", "zh-rTW", "ko", "ja"]
+
+# Clear old generated values folders so there are never stale files
+if RES_DIR.exists():
+    for child in RES_DIR.iterdir():
+        if child.is_dir() and child.name.startswith("values"):
+            shutil.rmtree(child)
+
+for loc in locales:
+    folder = RES_DIR / ("values" if loc == "en" else f"values-{loc}")
+    folder.mkdir(parents=True, exist_ok=True)
+    lines = ["<resources>"]
+    for key, trans in data.items():
+        val = trans.get(loc, trans.get("en", key))
+        lines.append(f'    <string name="{key}">{escape(str(val))}</string>')
+    lines.append("</resources>")
+    (folder / "strings.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+print("Generated strings.xml for:", ", ".join(locales))

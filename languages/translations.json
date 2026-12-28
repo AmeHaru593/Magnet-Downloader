@@ -1,0 +1,289 @@
+{
+  "app_name": {
+    "en": "OpenTorrentDownloader",
+    "zh-rCN": "OpenTorrentDownloader",
+    "zh-rTW": "OpenTorrentDownloader",
+    "ko": "OpenTorrentDownloader",
+    "ja": "OpenTorrentDownloader"
+  },
+  "tab_tasks": {
+    "en": "Tasks",
+    "zh-rCN": "任务",
+    "zh-rTW": "任務",
+    "ko": "작업",
+    "ja": "タスク"
+  },
+  "tab_seeding": {
+    "en": "Seeding",
+    "zh-rCN": "做种",
+    "zh-rTW": "做種",
+    "ko": "시딩",
+    "ja": "シード"
+  },
+  "tab_settings": {
+    "en": "Settings",
+    "zh-rCN": "设置",
+    "zh-rTW": "設定",
+    "ko": "설정",
+    "ja": "設定"
+  },
+  "add_task": {
+    "en": "Add Task",
+    "zh-rCN": "添加任务",
+    "zh-rTW": "新增任務",
+    "ko": "작업 추가",
+    "ja": "タスク追加"
+  },
+  "empty_tasks": {
+    "en": "Tap + to add a task",
+    "zh-rCN": "点击 + 添加任务",
+    "zh-rTW": "點擊 + 新增任務",
+    "ko": "+ 를 눌러 작업을 추가하세요",
+    "ja": "+ を押してタスクを追加"
+  },
+  "empty_seeding": {
+    "en": "No active seeding tasks",
+    "zh-rCN": "当前没有做种任务",
+    "zh-rTW": "目前沒有做種任務",
+    "ko": "시딩 중인 작업이 없습니다",
+    "ja": "シード中のタスクはありません"
+  },
+  "disclaimer_title": {
+    "en": "Usage Notice",
+    "zh-rCN": "使用声明",
+    "zh-rTW": "使用聲明",
+    "ko": "이용 안내",
+    "ja": "利用案内"
+  },
+  "disclaimer_body": {
+    "en": "OpenTorrentDownloader is a general-purpose client downloader. Please only download content you have the right to access.",
+    "zh-rCN": "本应用为通用下载工具，请仅下载您有权获取的内容。",
+    "zh-rTW": "本應用為通用下載工具，請僅下載您有權取得之內容。",
+    "ko": "범용 다운로드 도구입니다. 권한이 있는 콘텐츠만 다운로드하세요.",
+    "ja": "汎用ダウンローダーです。権限のあるコンテンツのみダウンロードしてください。"
+  },
+  "disclaimer_accept": {
+    "en": "I Agree & Continue",
+    "zh-rCN": "同意并进入",
+    "zh-rTW": "同意並進入",
+    "ko": "동의 및 시작",
+    "ja": "同意して開始"
+  },
+  "global_seeding": {
+    "en": "Global Seeding",
+    "zh-rCN": "全局做种开关",
+    "zh-rTW": "全域做種開關",
+    "ko": "전체 시딩",
+    "ja": "グローバルシード"
+  },
+  "seed_notice": {
+    "en": "Uploading uses bandwidth and may carry legal responsibility.",
+    "zh-rCN": "开启上传会消耗带宽，请确保有权分享相关内容。",
+    "zh-rTW": "開啟上傳會消耗頻寬，請確認有權分享相關內容。",
+    "ko": "업로드는 대역폭을 사용합니다.",
+    "ja": "アップロードは帯域を消費します。"
+  },
+  "seed_after_complete": {
+    "en": "Seed after completion",
+    "zh-rCN": "完成后做种",
+    "zh-rTW": "完成後做種",
+    "ko": "완료 후 시딩",
+    "ja": "完了後にシード"
+  },
+  "stop_all_seeding": {
+    "en": "Stop All",
+    "zh-rCN": "全部停止",
+    "zh-rTW": "全部停止",
+    "ko": "모두 중지",
+    "ja": "すべて停止"
+  },
+  "status_downloading": {
+    "en": "Downloading",
+    "zh-rCN": "下载中",
+    "zh-rTW": "下載中",
+    "ko": "다운로드 중",
+    "ja": "ダウンロード中"
+  },
+  "status_seeding": {
+    "en": "Seeding",
+    "zh-rCN": "做种中",
+    "zh-rTW": "做種中",
+    "ko": "시딩 중",
+    "ja": "シード中"
+  },
+  "status_completed": {
+    "en": "Completed",
+    "zh-rCN": "已完成",
+    "zh-rTW": "已完成",
+    "ko": "완료됨",
+    "ja": "完了"
+  },
+  "theme_title": {
+    "en": "Theme",
+    "zh-rCN": "主题",
+    "zh-rTW": "主題",
+    "ko": "테마",
+    "ja": "テーマ"
+  },
+  "theme_gentle": {
+    "en": "Gentle",
+    "zh-rCN": "温柔主题",
+    "zh-rTW": "溫柔主題",
+    "ko": "젠틀",
+    "ja": "ジェントル"
+  },
+  "theme_sakura": {
+    "en": "Sakura Cream",
+    "zh-rCN": "樱花奶霜",
+    "zh-rTW": "櫻花奶霜",
+    "ko": "사쿠라 크림",
+    "ja": "さくらクリーム"
+  },
+  "theme_lavender": {
+    "en": "Lavender Mist",
+    "zh-rCN": "薰衣草雾",
+    "zh-rTW": "薰衣草霧",
+    "ko": "라벤더 미스트",
+    "ja": "ラベンダーミスト"
+  },
+  "theme_mint": {
+    "en": "Mint Soda",
+    "zh-rCN": "海盐薄荷",
+    "zh-rTW": "海鹽薄荷",
+    "ko": "민트 소다",
+    "ja": "ミントソーダ"
+  },
+  "theme_peach": {
+    "en": "Peach Tea",
+    "zh-rCN": "蜜桃乌龙",
+    "zh-rTW": "蜜桃烏龍",
+    "ko": "피치 티",
+    "ja": "ピーチティー"
+  },
+  "theme_white": {
+    "en": "Minimal White",
+    "zh-rCN": "极简白",
+    "zh-rTW": "極簡白",
+    "ko": "미니멀 화이트",
+    "ja": "ミニマルホワイト"
+  },
+  "theme_black": {
+    "en": "Minimal Black",
+    "zh-rCN": "极简黑",
+    "zh-rTW": "極簡黑",
+    "ko": "미니멀 블랙",
+    "ja": "ミニマルブラック"
+  },
+  "theme_system": {
+    "en": "Follow System",
+    "zh-rCN": "跟随系统",
+    "zh-rTW": "跟隨系統",
+    "ko": "시스템 따름",
+    "ja": "システムに従う"
+  },
+  "sound_title": {
+    "en": "Notification Sound",
+    "zh-rCN": "提示音",
+    "zh-rTW": "提示音",
+    "ko": "알림음",
+    "ja": "通知音"
+  },
+  "sound_mute": {
+    "en": "Mute",
+    "zh-rCN": "静音",
+    "zh-rTW": "靜音",
+    "ko": "음소거",
+    "ja": "ミュート"
+  },
+  "sound_dnd": {
+    "en": "Do Not Disturb",
+    "zh-rCN": "免打扰",
+    "zh-rTW": "免打擾",
+    "ko": "방해 금지",
+    "ja": "おやすみ時間"
+  },
+  "sound_custom": {
+    "en": "Custom Sound",
+    "zh-rCN": "自定义提示音",
+    "zh-rTW": "自訂提示音",
+    "ko": "사용자 지정 알림음",
+    "ja": "カスタム通知音"
+  },
+  "battery_opt_title": {
+    "en": "Battery Optimization",
+    "zh-rCN": "电池优化白名单",
+    "zh-rTW": "電池最佳化白名單",
+    "ko": "배터리 최적화 예외",
+    "ja": "バッテリー最適化の除外"
+  },
+  "language": {
+    "en": "Language",
+    "zh-rCN": "语言",
+    "zh-rTW": "語言",
+    "ko": "언어",
+    "ja": "言語"
+  },
+  "download_location": {
+    "en": "Download Location",
+    "zh-rCN": "下载位置",
+    "zh-rTW": "下載位置",
+    "ko": "다운로드 위치",
+    "ja": "ダウンロード先"
+  },
+  "select_download_folder": {
+    "en": "Select Download Folder",
+    "zh-rCN": "选择下载文件夹",
+    "zh-rTW": "選擇下載資料夾",
+    "ko": "다운로드 폴더 선택",
+    "ja": "ダウンロード先を選択"
+  },
+  "filter_all": {
+    "en": "All",
+    "zh-rCN": "全部",
+    "zh-rTW": "全部",
+    "ko": "전체",
+    "ja": "すべて"
+  },
+  "resume_all": {
+    "en": "Resume All",
+    "zh-rCN": "全部开始",
+    "zh-rTW": "全部開始",
+    "ko": "모두 시작",
+    "ja": "すべて開始"
+  },
+  "pause_all": {
+    "en": "Pause All",
+    "zh-rCN": "全部暂停",
+    "zh-rTW": "全部暫停",
+    "ko": "모두 일시정지",
+    "ja": "すべて一時停止"
+  },
+  "seed_on": {
+    "en": "Seed ON",
+    "zh-rCN": "做种开",
+    "zh-rTW": "做種開",
+    "ko": "시딩 켜짐",
+    "ja": "シードON"
+  },
+  "seed_off": {
+    "en": "Seed OFF",
+    "zh-rCN": "做种关",
+    "zh-rTW": "做種關",
+    "ko": "시딩 꺼짐",
+    "ja": "シードOFF"
+  },
+  "add_only": {
+    "en": "Add Only",
+    "zh-rCN": "仅新增",
+    "zh-rTW": "僅新增",
+    "ko": "추가만",
+    "ja": "追加のみ"
+  },
+  "download_now": {
+    "en": "Download Now",
+    "zh-rCN": "立即下载",
+    "zh-rTW": "立即下載",
+    "ko": "바로 다운로드",
+    "ja": "今すぐダウンロード"
+  }
+}
