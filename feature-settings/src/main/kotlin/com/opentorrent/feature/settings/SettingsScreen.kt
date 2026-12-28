@@ -65,7 +65,7 @@ fun SettingsScreen(
             }
         }
         HorizontalDivider()
-        SecTitle(Icons.Default.Folder, "SecTitle(Icons.Default.Folder, stringResource(I18nR.string.download_location))
+        SecTitle(Icons.Default.Folder, stringResource(I18nR.string.download_location))
         if (downloadDir.isNotBlank()) {
             Text(downloadDir, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
         }
@@ -73,22 +73,6 @@ fun SettingsScreen(
             Icon(Icons.Default.FolderOpen, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(I18nR.string.select_download_folder))
-        }")
-        if (downloadDir.isNotBlank()) {
-            Text(downloadDir, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
-        }
-        OutlinedButton(onPickDownloadDir, Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.FolderOpen, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("SecTitle(Icons.Default.Folder, stringResource(I18nR.string.download_location))
-        if (downloadDir.isNotBlank()) {
-            Text(downloadDir, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = true)
-        }
-        OutlinedButton(onPickDownloadDir, Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.FolderOpen, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(I18nR.string.select_download_folder))
-        }")
         }
         HorizontalDivider()
         SecTitle(Icons.Default.Notifications, stringResource(I18nR.string.sound_title))
