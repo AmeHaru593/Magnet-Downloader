@@ -15,4 +15,6 @@
         <service android:name="com.opentorrent.service.DownloadForegroundService" android:exported="false" android:foregroundServiceType="dataSync" />
         <receiver android:name="com.opentorrent.service.DownloadActionReceiver" android:exported="false" />
     </application>
+    android:icon="@mipmap/ic_launcher"
+android:roundIcon="@mipmap/ic_launcher_round"
 </manifest>
