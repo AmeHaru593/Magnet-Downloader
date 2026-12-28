@@ -21,7 +21,7 @@ Magnet Downloader 是一个磁力链接下载工具。
 
 ## 下载
 
-请仅从 [GitHub Releases](https://github.com/AmeHaru593/OpenTorrentDownloader/releases) 下载 APK。
+请仅从 [GitHub Releases](https://github.com/AmeHaru593/Magnet-Downloader/releases) 下载 APK。
 
 - APK 文件名：`[待填写]`
 - SHA-256：`[待填写]`
