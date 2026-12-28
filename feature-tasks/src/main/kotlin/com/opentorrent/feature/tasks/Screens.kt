@@ -169,6 +169,14 @@ fun TasksScreen(
                                     }
                                     IconButton({ onDelete(t) }) { Icon(Icons.Default.Delete, null) }
                                 }
+                                if (!t.errorMessage.isNullOrBlank()) {
+                                    Text(
+                                        t.errorMessage!!,
+                                        color = sc.error,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        softWrap = true
+                                    )
+                                }
                             }
                             Spacer(Modifier.width(12.dp))
                             Switch(
