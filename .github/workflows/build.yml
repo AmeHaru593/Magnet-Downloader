@@ -1,33 +1,47 @@
-name: Build APK
+name: Build APK and Release
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
-      - name: Clean misplaced duplicate upload
-        run: |
-          find feature-settings/src/main/kotlin/com/opentorrent/feature/settings -mindepth 1 ! -name 'SettingsScreen.kt' -exec rm -rf {} +
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
       - name: Align minSdk to 26 across all modules
         run: find . -name "build.gradle.kts" -exec sed -i 's/minSdk = 29/minSdk = 26/g' {} +
-      - uses: gradle/actions/setup-gradle@v4
-        retention-days: 3
-        with:
-          gradle-version: '8.7'
-      - name: Generate Android strings from languages/translations.json
+
+      - name: Generate Android string resources
         run: python3 languages/generate_strings.py
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
       - name: Build Debug APK
-        run: gradle :app:assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+        run: ./gradlew assembleDebug
+
+      - name: Upload APKs to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: Magnet-Downloader-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          tag_name: debug-latest
+          name: "Magnet Downloader (Debug Latest)"
+          prerelease: true
+          files: app/build/outputs/apk/debug/*.apk
