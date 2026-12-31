@@ -23,10 +23,11 @@ Magnet Downloader 是一个磁力链接下载工具。
 
 请仅从 [GitHub Releases](https://github.com/AmeHaru593/Magnet-Downloader/releases) 下载 APK。
 
-- APK 文件名：`[待填写]`
-- SHA-256：`[待填写]`
-- 签名指纹：`[待填写]`
-- 支持 Android 版本：`[待核实]`（以项目 `app/build.gradle.kts` 为准）
+-- APK 文件名：`app-arm64-v8a-debug.apk`（64 位手机推荐）、`app-armeabi-v7a-debug.apk`（32 位旧手机）
+  （如后续改为 Release 包，请以 Releases 页面实际上传的文件名为准）
+- SHA-256：待正式发布 APK 上传后填写
+- 签名指纹：目前为 GitHub Actions 构建的 debug 测试包，正式 Release 版将使用固定签名并补充 SHA-256 指纹
+- 支持 Android 版本：Android 8.0 及以上（`minSdk = 26`，`targetSdk = 34`）
 
 ## 权限说明
 
