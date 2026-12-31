@@ -26,17 +26,19 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Align minSdk to 26 across all modules
         run: find . -name "build.gradle.kts" -exec sed -i 's/minSdk = 29/minSdk = 26/g' {} +
 
       - name: Generate Android string resources
         run: python3 languages/generate_strings.py
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APKs to GitHub Release
         uses: softprops/action-gh-release@v2
